@@ -739,7 +739,6 @@ main{max-width:none}
         <div class="f fbtn"><button type="button" id="pClear" class="ghost">Clear filters</button></div>
       </div><select id="pickVideo" hidden></select><div id="chosen" class="hint"></div>
       <div id="picker" class="pgrid" role="group" aria-label="Choose a video"><div class="skgrid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div><div class="pager" id="pPager" hidden></div>
-      <div id="againBox" hidden><p class="hint" id="againNote"></p><label class="check"><input id="repost" type="checkbox"> Post again to platforms it's already been on</label></div>
     </div>
 
     <div class="step" data-s="2" hidden>
@@ -800,6 +799,7 @@ main{max-width:none}
           <div class="ppwhen"><span class="lbl">When</span>
             <div class="seg" role="radiogroup" aria-label="When"><label><input type="radio" name="when" value="now" checked><span>Now</span></label><label><input type="radio" name="when" value="at"><span>Set a day and time</span></label></div>
             <input id="whenAt" type="datetime-local" step="3600" hidden aria-label="Day and time to post"></div>
+          <div id="againBox" hidden><p class="hint" id="againNote"></p><label class="check"><input id="repost" type="checkbox"> Post again</label></div>
           <div class="ppgo"><button id="btnNow" class="primary" type="button">Post it now</button></div>
           <p class="hint" id="whenHint">Uses the captions above if you've written or suggested some, otherwise AI writes them as it posts. A post takes a minute or two; watch it under Activity.</p>
           <p id="runStatus" class="status" role="status"></p>
@@ -1374,7 +1374,7 @@ function renderPicker(){
 function againShow(){
   const id = $('#pickVideo').value, done = id ? Object.keys((state.posted || {})[id] || {}) : [];
   $('#againBox').hidden = !done.length; $('#repost').checked = false;
-  $('#againNote').textContent = done.length ? 'Already posted to ' + done.map(k => NAME[k]).join(', ') + '. Those are skipped unless you tick below.' : '';
+  $('#againNote').textContent = done.length ? 'Already posted to ' + done.map(k => NAME[k]).join(', ') + '. Those are skipped unless you tick Post again.' : '';
 }
 function chooseAndNext(id){ choose(id); if (step === 1) setTimeout(() => goStep(2), 250); }
 function choose(id){
@@ -2973,7 +2973,7 @@ function gatherPost(){
   if (where.includes('instagram')){ meta.instagram = pick2('#mIgReel', '#mIgStory'); if (!meta.instagram.length){ say($('#runStatus'), 'Choose Reels and/or Story for Instagram.', true); return null; }
     if (pvSong.song && pvSong.id === $('#pickVideo').value){ const g = pvSong.song; meta.igSong = { audio_id:g.audio_id, title:g.title, artist:g.artist, how:g.how }; } }
   const vid = $('#pickVideo').value, done = vid ? Object.keys((state.posted || {})[vid] || {}) : [];
-  if (vid && !$('#repost').checked && where.every(k => done.includes(k))){ say($('#runStatus'), label(vid) + ' has already been posted to ' + where.map(k => NAME[k]).join(', ') + '. Tick "Post again" to send it again, or choose other platforms.', true); return null; }
+  if (vid && !$('#repost').checked && where.every(k => done.includes(k))){ say($('#runStatus'), label(vid) + ' has already been posted to ' + where.map(k => NAME[k]).join(', ') + '. Tick "Post again" above to send it again, or choose other platforms.', true); $('#againBox').hidden = false; $('#repost').focus(); return null; }
   return { video:vid, platform:where.join(','), captions:caps, tiktok, meta, repost:$('#repost').checked && !$('#againBox').hidden };
 }
 $('#btnNow').onclick = async () => {
