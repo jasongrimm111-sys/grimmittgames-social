@@ -1944,7 +1944,7 @@ async function renderVideos(keepPage = false){
     const storeDl = (sel, plain, ready, name) => { const btn = d.querySelector(sel); if (!btn) return; btn.onclick = async () => {
       const t = btn.textContent, go = async path => { const a = document.createElement('a'); a.href = await raw(path); a.download = name; a.click(); };
       try {
-        if (storesNow === 'apple' || id.startsWith('u-')) { btn.textContent = 'Loading…'; await go(plain); btn.textContent = t; return; }
+        if (storesNow === 'apple' || /^(u-|f-aw-)/.test(id)) { btn.textContent = 'Loading…'; await go(plain); btn.textContent = t; return; }
         btn.textContent = 'Loading…'; try { await go(ready); btn.textContent = t; return; } catch (e) {}
         btn.disabled = true; btn.textContent = `Making the ${storesNow === 'google' ? 'Google Play' : 'both-stores'} version…`;
         await gh('/actions/workflows/render.yml/dispatches', { method:'POST', body:JSON.stringify({ ref:'main', inputs:{ video:id, stores:storesNow } }) });
