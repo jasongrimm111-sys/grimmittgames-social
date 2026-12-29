@@ -441,6 +441,10 @@ main{max-width:none}
 .bootin{display:flex;flex-direction:column;align-items:center;gap:16px;color:var(--muted);font-weight:600}
 .bootring{width:56px;height:56px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);animation:ptrspin .8s linear infinite}
 @media (prefers-reduced-motion:reduce){.bootring{animation-duration:2.4s}}
+/* Monkey Vine Rush 2's videos, marked wherever both games are listed */
+.g2 { display:inline-block; padding:1px 7px; border-radius:99px; background:#1f7a4d; color:#fff; font-weight:700; font-size:.85em; }
+.pager .gap { font-style:normal; opacity:.6; align-self:center; }
+.slot .sgame { width:auto; max-width:100%; }
 </style>
 </head>
 <body>
@@ -733,6 +737,7 @@ main{max-width:none}
       <label>Choose a video</label>
       <div class="vfilters pfilters">
         <div class="f"><label for="pSort">Sort by</label><select id="pSort"><option value="newest">Recently updated</option><option value="oldest">Least recently updated</option><option value="world">World (1 to 24)</option><option value="type">Type (level play, Rush, boss)</option><option value="unposted">Not posted yet first</option><option value="posted">Most posted first</option></select></div>
+        <div class="f"><label for="pGame">Game</label><select id="pGame"><option value="">Both games</option><option value="1">Vine Rush 1</option><option value="2">Vine Rush 2</option></select></div>
         <div class="f"><label for="pWorld">World</label><select id="pWorld"><option value="">All worlds</option></select></div>
         <div class="f"><label for="pType">Type</label><select id="pType"><option value="">All types</option><option value="levels">Level play</option><option value="rush">Rush chase</option><option value="boss">Boss fight</option><option value="perfect">Perfect Run</option><option value="nm">No Mistakes</option><option value="aw">Awesome</option><option value="u">Your uploads</option><option value="f">Feature videos</option></select></div>
         <div class="f"><label for="pStatus">Status</label><select id="pStatus"><option value="">Any</option><option value="no">Not posted yet</option><option value="yes">Posted</option></select></div>
@@ -860,6 +865,7 @@ main{max-width:none}
       <option value="newest">Recently updated</option><option value="oldest">Least recently updated</option><option value="world">World (1 to 24)</option><option value="name">Level name (A to Z)</option>
       <option value="type">Type (level play, Rush, boss)</option><option value="unposted">Not posted yet first</option><option value="posted">Most posted first</option>
     </select></div>
+      <div class="f"><label for="vGame">Game</label><select id="vGame"><option value="">Both games</option><option value="1">Vine Rush 1</option><option value="2">Vine Rush 2</option></select></div>
       <div class="f"><label for="vWorld">World</label><select id="vWorld"><option value="">All worlds</option></select></div>
       <div class="f"><label for="vType">Type</label><select id="vType"><option value="">All types</option><option value="levels">Level play</option><option value="rush">Rush chase</option><option value="boss">Boss fight</option><option value="perfect">Perfect Run</option><option value="nm">No Mistakes</option><option value="aw">Awesome</option><option value="u">Your uploads</option><option value="f">Feature videos</option></select></div>
       <div class="f"><label for="vStatus">Status</label><select id="vStatus"><option value="">Any</option><option value="no">Not posted yet</option><option value="yes">Posted</option></select></div>
@@ -913,6 +919,7 @@ main{max-width:none}
 
   <section data-tab="schedule">
     <div class="shead"><h2>Rules</h2><p class="sub">How the next video is chosen. Coming up on the Dashboard shows exactly what they'll post.</p></div>
+    <div class="setting"><div><b>Which game to post</b><small id="gameNote">Every posting time uses this unless you choose a game for that time.</small></div><select id="rGame"><option value="1">Monkey Vine Rush</option><option value="2">Monkey Vine Rush 2</option><option value="both">Both games</option></select></div>
     <div class="setting"><div><b>Which video goes next</b></div>
       <select id="rOrder">
         <option value="mix">Mix it up (vary level play, rush, boss and Perfect Run)</option>
@@ -930,8 +937,9 @@ main{max-width:none}
     <div class="pcards">
       <div class="pcard">
         <div class="phd"><span class="pi">⬇</span><b>Where to download</b></div>
-        <div class="setting"><div><b>Game available on</b><small>Sets the ending of every video and the store wording and links in every post. AI captions only ever mention the stores chosen here.</small></div><select id="stores"><option value="apple">App Store (iPhone and iPad)</option><option value="google">Google Play</option><option value="both">App Store and Google Play</option></select></div>
-        <p class="hint">This sets the ending on every video posted, and the wording and links in the captions. Previews on this site always show the App Store ending.</p>
+        <div class="setting"><div><b>Monkey Vine Rush available on</b><small>Sets the ending of every video and the store wording and links in every post. AI captions only ever mention the stores chosen here.</small></div><select id="stores"><option value="apple">App Store (iPhone and iPad)</option><option value="google">Google Play</option><option value="both">App Store and Google Play</option></select></div>
+        <div class="setting"><div><b>Monkey Vine Rush 2 available on</b><small>Its videos never post by themselves while this says Not out yet. Its posts link to monkeyvinerush.com/2, which opens the right store.</small></div><select id="stores2"><option value="">Not out yet</option><option value="apple">App Store (iPhone and iPad)</option><option value="google">Google Play</option><option value="both">App Store and Google Play</option></select></div>
+        <p class="hint">The first setting is for Monkey Vine Rush. It sets the ending on every one of its videos posted, and the wording and links in the captions. Previews on this site always show the App Store ending.</p>
       </div>
       <div class="pcard">
         <div class="phd"><span class="pi pyt">▶</span><b>YouTube</b><input class="switch" type="checkbox" data-p="youtube" aria-label="Post to YouTube"></div>
@@ -1152,7 +1160,9 @@ const writeFile = (p, data, sha, msg) => gh('/contents/' + p, { method:'PUT', bo
 const say = (el, msg, err) => { el.textContent = msg; el.classList.toggle('err', !!err); };
 const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
 let customs = {};
-const label = id => { if (id.startsWith('u-')) return (customs[id] || {}).title || 'Your video';
+let v2s = {};   // Monkey Vine Rush 2's videos (media/v2/index.json): title, what's in it, world, type, length
+const isV2 = id => /^v2-/.test(id);
+const label = id => { if (isV2(id)) return (v2s[id] || {}).title || id.slice(3).replace(/-/g, ' '); if (id.startsWith('u-')) return (customs[id] || {}).title || 'Your video';
   if (id.startsWith('f-')){ const f = typeof promptMod !== 'undefined' && promptMod && promptMod.FEATURES && promptMod.FEATURES[id]; return f ? f.title : id.slice(2).replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()); } const m = /^w(\d+)-([a-z]+)-([a-z]+)(?:-(\d+))?$/.exec(id) || []; const k = { levels:'Level play', rush:'Rush chase', boss:'Boss fight', perfect:'Perfect Run' }[m[3]] || m[3]; return m[2] ? `World ${+m[1]} · ${m[2][0].toUpperCase() + m[2].slice(1)} · ${k}${m[4] ? ' · Level ' + +m[4] : ''}` : id; };
 
 // ---------- credentials, with where to find each one ----------
@@ -1349,7 +1359,7 @@ const raw = async path => { const res = await fetch(API + '/contents/' + path, {
 let created = {}; const fileOf = {};
 const byNewest = ids => [...ids].sort((a, b) => String(created[b] || '').localeCompare(String(created[a] || '')) || queue.indexOf(a) - queue.indexOf(b));
 const posters = {};
-const poster = id => posters[id] = posters[id] || raw('media/posters/' + id + '.jpg');
+const poster = id => posters[id] = posters[id] || raw((isV2(id) ? 'media/v2/' : 'media/posters/') + id + '.jpg');
 const when = id => created[id] ? new Date(created[id]).toLocaleString(undefined, { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
 let pPage = 0, pSig = '';
 // as many videos as fill whole rows on this screen (with "Next in line" as the first card), about 18 cards
@@ -1363,7 +1373,7 @@ function renderPicker(){
   pg.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { pPage += +b.dataset.d; renderPicker(); box.scrollIntoView({ behavior:'smooth', block:'start' }); });
   box.innerHTML = `<div class="pick" data-id="" aria-pressed="${!cur}"><span class="im">Next in line<br>${nextId ? esc(label(nextId).split(' · ').slice(0, 2).join(' · ')) : ''}</span><b>Next in line</b><small>whatever is due next</small><button type="button" class="sm sel">Select</button></div>`
     + (all.length ? '' : '<p class="hint" style="grid-column:1 / -1">No videos match these filters.</p>')
-    + ids.map(id => { const p = Object.keys((state.posted || {})[id] || {}); return `<div class="pick" data-id="${id}" aria-pressed="${cur === id}"><button type="button" class="im" aria-label="Play ${esc(label(id))}"><span class="tapplay">▶</span>${lenOf(id) ? `<span class="len">${fmtLen(lenOf(id))}</span>` : ''}</button><b>${esc(label(id))}</b><small>${when(id) ? 'Updated ' + when(id) : ''}${p.length ? ' · posted to ' + p.length : ''}${planned.has(id) ? ' · your captions' : ''}</small><button type="button" class="sm sel">Select</button></div>`; }).join('');
+    + ids.map(id => { const p = Object.keys((state.posted || {})[id] || {}); return `<div class="pick" data-id="${id}" aria-pressed="${cur === id}"><button type="button" class="im" aria-label="Play ${esc(label(id))}"><span class="tapplay">▶</span>${lenOf(id) ? `<span class="len">${fmtLen(lenOf(id))}</span>` : ''}</button><b>${esc(label(id))}</b><small>${isV2(id) ? '<span class="g2">Vine Rush 2</span> ' : ''}${when(id) ? 'Updated ' + when(id) : ''}${p.length ? ' · posted to ' + p.length : ''}${planned.has(id) ? ' · your captions' : ''}</small><button type="button" class="sm sel">Select</button></div>`; }).join('');
   box.querySelectorAll('.pick[data-id]').forEach(b => {
     if (b.dataset.id) poster(b.dataset.id).then(u => b.querySelector('.im').style.backgroundImage = `url(${u})`).catch(() => {});
     b.querySelector('.sel').onclick = () => chooseAndNext(b.dataset.id);
@@ -1398,11 +1408,12 @@ const WORLD_NAMES = {};
 const wIdx = () => { if (!wIdx.m || wIdx.n !== vFiles.length){ wIdx.m = new Map(); for (const id of vFiles){ const m = /^w(\d+)-([a-z]+)-/.exec(id); if (m) wIdx.m.set(m[2], m[1]); } wIdx.n = vFiles.length; } return wIdx.m; };
 const lvlParts = id => { const m = /^f-(?:nm|n\d+-perfect)-([a-z]+)-(\d+)$/.exec(id); return m && wIdx().has(m[1]) ? { world:wIdx().get(m[1]), lvl:+m[2] } : null; };
 function passes(id, p = 'v'){
+  const g = $('#' + p + 'Game').value; if (g && (isV2(id) ? '2' : '1') !== g) return false;
   const tags = id.startsWith('u-') ? (customs[id] || {}) : null, w = $('#' + p + 'World').value, t = $('#' + p + 'Type').value, st = $('#' + p + 'Status').value, m = /^w(\d+)-([a-z]+)-([a-z]+)(?:-(\d+))?$/.exec(id);
-  const lp = lvlParts(id), wNo = m ? m[1] : lp ? lp.world : tags && tags.world, kind = m ? m[3] : tags && tags.kind;
+  const lp = lvlParts(id), two = isV2(id) ? v2s[id] || {} : null, wNo = two ? wIdx().get(two.world) : m ? m[1] : lp ? lp.world : tags && tags.world, kind = two ? { nomistakes:'nm', awesome:'aw', feature:'f' }[two.kind] || two.kind : m ? m[3] : tags && tags.kind;
   if (w && wNo !== w) return false;
   const nm = /^f-nm-|^f-no-mistakes$/.test(id), aw = /^f-aw-/.test(id);
-  if (t === 'u' ? !id.startsWith('u-') : t === 'nm' ? !nm : t === 'aw' ? !aw : t === 'f' ? !id.startsWith('f-') || nm || aw : t && kind !== t) return false;
+  if (two ? t && kind !== t : t === 'u' ? !id.startsWith('u-') : t === 'nm' ? !nm : t === 'aw' ? !aw : t === 'f' ? !id.startsWith('f-') || nm || aw : t && kind !== t) return false;
   if (st === 'no' && timesPosted(id) > 0) return false;
   if (st === 'yes' && timesPosted(id) === 0) return false;
   return true;
@@ -1418,12 +1429,12 @@ function fillWorlds(){
   $('#upWorld').innerHTML = '<option value="">None</option>' + [...seen].sort((a, b) => +a[0] - +b[0]).map(([n, w]) => `<option value="${n}">${+n} · ${w[0].toUpperCase() + w.slice(1)}</option>`).join('');
   $('#upWorld').value = up;
 }
-const saveFilters = () => { try { localStorage.setItem('gg-social-vfilt', JSON.stringify({ w:$('#vWorld').value, t:$('#vType').value, s:$('#vStatus').value })); } catch(e){} };
-for (const sel of ['#vWorld', '#vType', '#vStatus']) $(sel).onchange = () => { saveFilters(); vPage = 0; renderVideos(true); };
-for (const sel of ['#pSort', '#pWorld', '#pType', '#pStatus']) $(sel).onchange = () => renderPicker();
-$('#pClear').onclick = () => { $('#pWorld').value = $('#pType').value = $('#pStatus').value = ''; renderPicker(); };
-$('#vClear').onclick = () => { $('#vWorld').value = $('#vType').value = $('#vStatus').value = ''; saveFilters(); vPage = 0; renderVideos(true); };
-const vParts = id => { const lp = lvlParts(id); if (lp) return { w:+lp.world, k:4 + lp.lvl / 1000 }; if (id.startsWith('u-')){ const c = customs[id] || {}; return { w:c.world ? +c.world : 98, k:c.kind ? KIND_ORDER[c.kind] : 3 }; } const m = /^w(\d+)-([a-z]+)-([a-z]+)(?:-(\d+))?$/.exec(id); return m ? { w:+m[1], k:(KIND_ORDER[m[3]] ?? 3) + (m[4] ? +m[4]/100 : 0) } : { w:99, k:3 }; };
+const saveFilters = () => { try { localStorage.setItem('gg-social-vfilt', JSON.stringify({ g:$('#vGame').value, w:$('#vWorld').value, t:$('#vType').value, s:$('#vStatus').value })); } catch(e){} };
+for (const sel of ['#vGame', '#vWorld', '#vType', '#vStatus']) $(sel).onchange = () => { saveFilters(); vPage = 0; renderVideos(true); };
+for (const sel of ['#pSort', '#pGame', '#pWorld', '#pType', '#pStatus']) $(sel).onchange = () => renderPicker();
+$('#pClear').onclick = () => { $('#pGame').value = $('#pWorld').value = $('#pType').value = $('#pStatus').value = ''; renderPicker(); };
+$('#vClear').onclick = () => { $('#vGame').value = $('#vWorld').value = $('#vType').value = $('#vStatus').value = ''; saveFilters(); vPage = 0; renderVideos(true); };
+const vParts = id => { if (isV2(id)){ const v = v2s[id] || {}; return { w:+wIdx().get(v.world) || 99, k:KIND_ORDER[v.kind] ?? 3 }; } const lp = lvlParts(id); if (lp) return { w:+lp.world, k:4 + lp.lvl / 1000 }; if (id.startsWith('u-')){ const c = customs[id] || {}; return { w:c.world ? +c.world : 98, k:c.kind ? KIND_ORDER[c.kind] : 3 }; } const m = /^w(\d+)-([a-z]+)-([a-z]+)(?:-(\d+))?$/.exec(id); return m ? { w:+m[1], k:(KIND_ORDER[m[3]] ?? 3) + (m[4] ? +m[4]/100 : 0) } : { w:99, k:3 }; };
 const timesPosted = id => Object.keys((state.posted || {})[id] || {}).length;
 function sortVideos(ids, mode){
   const newest = byNewest(ids);
@@ -1667,7 +1678,7 @@ const storeCard = (() => {
 // video's own clock, so pausing, scrubbing and the end all follow it, and the video's sound is untouched.
 async function storeEnding(v, id){
   const stores = cfg && ['google', 'both'].includes(cfg.stores) ? cfg.stores : 'apple';
-  if (stores === 'apple' || !v || !v.parentNode) return;
+  if (stores === 'apple' || isV2(id) || !v || !v.parentNode) return;
   try { if (!endIndex) endIndex = JSON.parse(await (await fetch(await raw('media/end/index.json'))).text()); } catch(err){ return; }
   const at = endIndex[id]; if (at == null) return;
   try { await storeCard.ready(); } catch(err){ return; }
@@ -1911,10 +1922,13 @@ async function renderVideos(keepPage = false){
   if (!keepPage){
     let files = [], xs = new Set(); try { for (const f of ((await gh('/contents/media')) || []).filter(f => /\.(mp4|mov)$/i.test(f.name))){ const id = f.name.replace(/\.(mp4|mov)$/i, ''); fileOf[id] = f.name; files.push(id); } } catch(e){}
     try { xs = new Set(((await gh('/contents/media/x')) || []).filter(f => f.name.endsWith('.mp4')).map(f => f.name.replace('.mp4', ''))); } catch(e){}
+    try { v2s = (await readFile('media/v2/index.json')).data; } catch(e){ v2s = {}; }   // its own folder: GitHub lists at most 1,000 files in one
+    for (const id of Object.keys(v2s)){ fileOf[id] = 'v2/' + id + '.mp4'; files.push(id); }
     mediaIds = new Set(files); vFiles = files; vXs = xs; fillWorlds();
-    try { const f = JSON.parse(localStorage.getItem('gg-social-vfilt') || 'null'); if (f && !vFiltersRestored){ $('#vWorld').value = f.w || ''; $('#vType').value = f.t || ''; $('#vStatus').value = f.s || ''; } } catch(e){} vFiltersRestored = true;
+    try { const f = JSON.parse(localStorage.getItem('gg-social-vfilt') || 'null'); if (f && !vFiltersRestored){ $('#vGame').value = f.g || ''; $('#vWorld').value = f.w || ''; $('#vType').value = f.t || ''; $('#vStatus').value = f.s || ''; } } catch(e){} vFiltersRestored = true;
     try { created = (await readFile('media/index.json')).data; } catch(e){ created = {}; }
     try { durations = (await readFile('media/durations.json')).data; } catch(e){ durations = {}; }
+    for (const [id, v] of Object.entries(v2s)){ created[id] = v.at; durations[id] = { s:v.s }; }
     try { music = (await readFile('music.json')).data; } catch(e){ music = {}; }
     renderLibrary();
   }
@@ -1925,7 +1939,7 @@ async function renderVideos(keepPage = false){
   const pager = $('#vPager');
   pager.hidden = pages < 2;
   pager.innerHTML = `<button type="button" class="ghost sm" data-vp="${vPage - 1}"${vPage === 0 ? ' disabled' : ''}>← Previous</button>`
-    + Array.from({ length:pages }, (_, i) => `<button type="button" class="sm${i === vPage ? ' primary' : ' ghost'}" data-vp="${i}" aria-label="Page ${i + 1}"${i === vPage ? ' aria-current="page"' : ''}>${i + 1}</button>`).join('')
+    + Array.from({ length:pages }, (_, i) => i > 0 && i < pages - 1 && Math.abs(i - vPage) > 2 ? (Math.abs(i - vPage) === 3 ? '<i class="gap" aria-hidden="true">…</i>' : '') : `<button type="button" class="sm${i === vPage ? ' primary' : ' ghost'}" data-vp="${i}" aria-label="Page ${i + 1}"${i === vPage ? ' aria-current="page"' : ''}>${i + 1}</button>`).join('')
     + `<button type="button" class="ghost sm" data-vp="${vPage + 1}"${vPage >= pages - 1 ? ' disabled' : ''}>Next →</button><span class="hint">${all.length} of ${files.length} videos</span>`;
   pager.hidden = pages < 2 && all.length === files.length;
   if (!all.length) box.innerHTML = '<p class="hint">No videos match these filters.</p>';
@@ -1933,7 +1947,7 @@ async function renderVideos(keepPage = false){
   for (const id of order){
     const posted = Object.keys((state.posted || {})[id] || {});
     const d = document.createElement('div'); d.className = 'vcard';
-    d.innerHTML = `<button class="pv" type="button" aria-label="Play ${esc(label(id))}">${lenOf(id) ? `<span class="len">${fmtLen(lenOf(id))}</span>` : ''}</button><b>${esc(label(id))}</b><small>${when(id) ? 'Updated ' + when(id) + ' · ' : ''}${posted.length ? 'Posted to ' + posted.join(', ') : 'Not posted yet'}</small><div class="vb"><button type="button" data-a="dl" title="1080 × 1920: TikTok, Instagram Reels, YouTube Shorts, Facebook Reels">Download 9:16</button>${xs.has(id) ? '<button type="button" data-a="dlx" title="1080 × 1350: X">Download 4:5 (X)</button>' : ''}<button type="button" data-a="post">New post</button><button type="button" class="ghost" data-a="rm">Delete</button></div>`;
+    d.innerHTML = `<button class="pv" type="button" aria-label="Play ${esc(label(id))}">${lenOf(id) ? `<span class="len">${fmtLen(lenOf(id))}</span>` : ''}</button><b>${esc(label(id))}</b><small>${isV2(id) ? '<span class="g2">Vine Rush 2</span> ' : ''}${when(id) ? 'Updated ' + when(id) + ' · ' : ''}${posted.length ? 'Posted to ' + posted.join(', ') : 'Not posted yet'}</small><div class="vb"><button type="button" data-a="dl" title="1080 × 1920: TikTok, Instagram Reels, YouTube Shorts, Facebook Reels">Download 9:16</button>${xs.has(id) ? '<button type="button" data-a="dlx" title="1080 × 1350: X">Download 4:5 (X)</button>' : ''}<button type="button" data-a="post">New post</button><button type="button" class="ghost" data-a="rm">Delete</button></div>`;
     box.appendChild(d);
     poster(id).then(u => d.querySelector('.pv').style.backgroundImage = `url(${u})`).catch(() => {});
     d.querySelector('.pv').onclick = e => { const b = e.currentTarget; b.disabled = true; playVideo(id, v => { if (v){ v.controls = true; b.replaceWith(v); replayOnEnd(v); } else b.disabled = false; }, false, undefined, b); };
@@ -1944,7 +1958,7 @@ async function renderVideos(keepPage = false){
     const storeDl = (sel, plain, ready, name) => { const btn = d.querySelector(sel); if (!btn) return; btn.onclick = async () => {
       const t = btn.textContent, go = async path => { const a = document.createElement('a'); a.href = await raw(path); a.download = name; a.click(); };
       try {
-        if (storesNow === 'apple' || /^(u-|f-aw-)/.test(id)) { btn.textContent = 'Loading…'; await go(plain); btn.textContent = t; return; }
+        if (storesNow === 'apple' || /^(u-|f-aw-|v2-)/.test(id)) { btn.textContent = 'Loading…'; await go(plain); btn.textContent = t; return; }
         btn.textContent = 'Loading…'; try { await go(ready); btn.textContent = t; return; } catch (e) {}
         btn.disabled = true; btn.textContent = `Making the ${storesNow === 'google' ? 'Google Play' : 'both-stores'} version…`;
         await gh('/actions/workflows/render.yml/dispatches', { method:'POST', body:JSON.stringify({ ref:'main', inputs:{ video:id, stores:storesNow } }) });
@@ -2064,6 +2078,8 @@ function slotRules(s){
   L.push(on.length ? '<b>Where:</b> ' + listAnd(on.map(k => NAME[k] + (['youtube', 'facebook', 'instagram'].includes(k) ? ' (' + listAnd(slotPlaces(s, k).map(p => PLACE_NAME[p] || p)) + ')' : ''))) + '.'
                    : '<b>Where:</b> nowhere: every platform picked here is switched off on the Platforms tab.');
   if (skipped.length) L.push(listAnd(skipped.map(k => NAME[k])) + (skipped.length > 1 ? ' are' : ' is') + ' switched off on the Platforms tab, so ' + (skipped.length > 1 ? 'they get' : 'it gets') + ' nothing from this time.');
+  { const g = s.game || v('rGame') || '1', out = v('stores2');
+    L.push('<b>Game:</b> ' + ({ 1:'Monkey Vine Rush only', 2:'Monkey Vine Rush 2 only', both:'both games' }[g]) + '.' + (g !== '1' && !out ? (g === '2' ? ' <b>Nothing posts yet:</b>' : ' Only the first one posts for now:') + ' Monkey Vine Rush 2 is set to Not out yet on the Platforms tab.' : '')); }
   L.push('<b>Videos:</b> ' + (kinds.length ? what + ' only' : 'any type') + '. ' + (per && on.length > 1 ? 'Each platform gets its own video.' : 'The same video goes to every platform.'));
   const pick = order === 'random' ? 'chosen at random'
     : kinds.length === 1 ? 'chosen at random (only one type is ticked, so there is nothing to mix)'
@@ -2089,11 +2105,13 @@ function renderSlots(){
     if (!Array.isArray(s.kinds)){ s.kinds = s.kind && s.kind !== 'any' ? [s.kind] : []; } delete s.kind;
     const kOn = v => !s.kinds.length || s.kinds.includes(v);
     d.innerHTML = DAYS.map(x => `<button type="button" class="day" aria-pressed="${s.days.includes(x)}" data-d="${x}">${x}</button>`).join('') + `<input type="time" value="${s.time}" step="3600" aria-label="Time"> <button type="button" class="rm ghost sm" aria-label="Remove this posting time">Remove</button>`
+      + `<div class="grp"><b>Game</b><select class="sgame" aria-label="Which game this time posts"><option value="">Same as the Rules</option><option value="1">Monkey Vine Rush</option><option value="2">Monkey Vine Rush 2</option><option value="both">Both games</option></select></div>`
       + `<div class="grp"><b>Video</b>${VKINDS.map(([v, l]) => `<label class="check vk"><input type="checkbox" data-v="${v}"${kOn(v) ? ' checked' : ''}> ${l}</label>`).join('')}</div><div class="grp">`
       + `<b>Where</b>${Object.keys(NAME).map(k => `<button type="button" class="pf" data-k="${k}" aria-pressed="${!s.platforms.length || s.platforms.includes(k)}">${NAME[k]}</button>`).join('')}</div>`
       + `<div class="grp fmtgrp"><b>Post as</b>${SLOT_FORMATS.map(([k, p, l]) => `<button type="button" class="fmt" data-k="${k}" data-p="${p}" aria-pressed="${slotPlaces(s, k).includes(p)}">${l}</button>`).join('')}</div>`
       + `<details class="rulesum"><summary>Show the rules for this time</summary><div class="rs" aria-live="polite"></div></details>`;
     d._slot = s;
+    { const g = d.querySelector('.sgame'); g.value = s.game || ''; g.onchange = () => { if (g.value) s.game = g.value; else delete s.game; }; }
     d.querySelectorAll('.vk input').forEach(c => c.onchange = () => { const on = [...d.querySelectorAll('.vk input:checked')].map(x => x.dataset.v); if (!on.length){ c.checked = true; return; } s.kinds = on.length === VKINDS.length ? [] : on; });
     // Post as shows only the platforms ticked under Where (none of them = the row is hidden)
     const showFmts = () => { let any = false; d.querySelectorAll('.fmt').forEach(x => { const on = !s.platforms.length || s.platforms.includes(x.dataset.k); x.hidden = !on; any = any || on; }); d.querySelector('.fmtgrp').hidden = !any; };
@@ -2166,11 +2184,11 @@ function render(){
   $('#ytPrivacy').value = cfg.youtube.privacy; $('#ytKids').checked = !!cfg.youtube.madeForKids; $('#ttPrivacy').value = cfg.tiktok.privacy; $('#ttApp').value = cfg.tiktok.app || 'production'; $('#ttReportApp').value = cfg.tiktok.reportApp || 'sandbox';
   $('#ask').checked = cfg.askQuestion !== false; $('#extra').value = cfg.extraHashtags || '';
   const pl = k => ((cfg[k] || {}).places || ['reels']);
-  const yp = (cfg.youtube || {}).places || ['shorts']; $('#stores').value = ['google', 'both'].includes(cfg.stores) ? cfg.stores : 'apple'; $('#dYtShorts').checked = yp.includes('shorts'); $('#dYtVideo').checked = yp.includes('video');
+  const yp = (cfg.youtube || {}).places || ['shorts']; $('#stores').value = ['google', 'both'].includes(cfg.stores) ? cfg.stores : 'apple'; $('#stores2').value = ['apple', 'google', 'both'].includes(cfg.stores2) ? cfg.stores2 : ''; $('#dYtShorts').checked = yp.includes('shorts'); $('#dYtVideo').checked = yp.includes('video');
   $('#dFbReel').checked = pl('facebook').includes('reels'); $('#dFbVideo').checked = pl('facebook').includes('video'); $('#dFbStory').checked = pl('facebook').includes('story'); $('#dIgReel').checked = pl('instagram').includes('reels'); $('#dIgStory').checked = pl('instagram').includes('story');
   const td = cfg.tiktok || {}; $('#tdCom').checked = td.allowComment !== false; $('#tdDuet').checked = td.allowDuet !== false; $('#tdStitch').checked = td.allowStitch !== false; $('#tdBrand').checked = td.yourBrand !== false;
   cfg.notify = cfg.notify || { enabled:true, email:OWNER }; $('#nOn').checked = cfg.notify.enabled !== false; $('#nEmail').value = cfg.notify.email || '';
-  cfg.rules = cfg.rules || {}; $('#rOrder').value = cfg.rules.order === 'random' ? 'random' : 'mix'; $('#rWorld').checked = !!cfg.rules.noSameWorld; $('#rPer').checked = !!cfg.rules.perPlatform; $('#rMax').value = cfg.rules.maxPerDay || 0; $('#rFrom').value = cfg.rules.pauseFrom || ''; $('#rTo').value = cfg.rules.pauseTo || '';
+  cfg.rules = cfg.rules || {}; $('#rGame').value = ['2', 'both'].includes(cfg.rules.game) ? cfg.rules.game : '1'; $('#rOrder').value = cfg.rules.order === 'random' ? 'random' : 'mix'; $('#rWorld').checked = !!cfg.rules.noSameWorld; $('#rPer').checked = !!cfg.rules.perPlatform; $('#rMax').value = cfg.rules.maxPerDay || 0; $('#rFrom').value = cfg.rules.pauseFrom || ''; $('#rTo').value = cfg.rules.pauseTo || '';
   cfg.ai = cfg.ai || { enabled:true, voice:'' }; $('#aiOn').checked = cfg.ai.enabled !== false; $('#aiVoice').value = cfg.ai.voice || '';
   $('#pickVideo').innerHTML = '<option value="">Next in line</option>' + queue.map(id => `<option value="${id}">${esc(label(id))}${(state.posted || {})[id] ? ' (posted)' : ''}</option>`).join('');
   renderSlots(); renderQueue();
@@ -2178,7 +2196,7 @@ function render(){
 function collect(){
   cfg.paused = $('#paused').checked; cfg.timezone = $('#tz').value;
   document.querySelectorAll('[data-p]').forEach(c => cfg.platforms[c.dataset.p] = c.checked);
-  cfg.stores = $('#stores').value;
+  cfg.stores = $('#stores').value; cfg.stores2 = $('#stores2').value;
   cfg.youtube.places = [...($('#dYtShorts').checked ? ['shorts'] : []), ...($('#dYtVideo').checked ? ['video'] : [])]; if (!cfg.youtube.places.length) cfg.youtube.places = ['shorts'];
   cfg.youtube.privacy = $('#ytPrivacy').value; cfg.youtube.madeForKids = $('#ytKids').checked; cfg.tiktok.privacy = $('#ttPrivacy').value; cfg.tiktok.app = $('#ttApp').value; cfg.tiktok.reportApp = $('#ttReportApp').value;
   cfg.askQuestion = $('#ask').checked; cfg.extraHashtags = $('#extra').value.trim();
@@ -2189,7 +2207,7 @@ function collect(){
   cfg.instagram = { ...(cfg.instagram || {}), places:places('#dIgReel', '#dIgStory').length ? places('#dIgReel', '#dIgStory') : ['reels'] };
   cfg.tiktok = { ...(cfg.tiktok || {}), allowComment:$('#tdCom').checked, allowDuet:$('#tdDuet').checked, allowStitch:$('#tdStitch').checked, yourBrand:$('#tdBrand').checked };
   cfg.notify = { ...(cfg.notify || {}), enabled:$('#nOn').checked, email:$('#nEmail').value.trim() };
-  cfg.rules = { order:$('#rOrder').value, noSameWorld:$('#rWorld').checked, perPlatform:$('#rPer').checked, maxPerDay:Math.max(0, Math.min(24, parseInt($('#rMax').value, 10) || 0)), pauseFrom:$('#rFrom').value, pauseTo:$('#rTo').value };
+  cfg.rules = { game:$('#rGame').value, order:$('#rOrder').value, noSameWorld:$('#rWorld').checked, perPlatform:$('#rPer').checked, maxPerDay:Math.max(0, Math.min(24, parseInt($('#rMax').value, 10) || 0)), pauseFrom:$('#rFrom').value, pauseTo:$('#rTo').value };
   if (cfg.rules.pauseFrom && cfg.rules.pauseTo && cfg.rules.pauseTo < cfg.rules.pauseFrom) [cfg.rules.pauseFrom, cfg.rules.pauseTo] = [cfg.rules.pauseTo, cfg.rules.pauseFrom];
   cfg.slots = cfg.slots.filter(s => s.days.length);
 }
@@ -2463,6 +2481,7 @@ async function aiModule(){
 }
 let worlds = null;
 async function videoInfo(id){
+  if (isV2(id)){ worlds = worlds || (await readFile('src/worlds.json')).data; const v = v2s[id] || {}, i = worlds.findIndex(w => w.id === v.world), W = worlds[i]; return { ...v, custom:true, game:'2', title:label(id), blurb:v.about || label(id), ...(W ? { n:i + 1, worldName:W.name, boss:W.boss } : {}) }; }
   if (id.startsWith('u-')){ const c = customs[id] || {}; return { custom:true, title:c.title || 'Your video', about:c.about || '', blurb:c.about || c.title || '' }; }
   worlds = worlds || (await readFile('src/worlds.json')).data;
   const m = /^w(\d+)-([a-z]+)-([a-z]+)(?:-(\d+))?$/.exec(id);
@@ -2486,12 +2505,12 @@ $('#btnSuggest').onclick = async () => {
     const { default:Anthropic } = await stage('loading the AI library', () => import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@0.133.0/+esm'));
     const client = new Anthropic({ apiKey:aiKey, dangerouslyAllowBrowser:true });
     const res = await stage('asking the AI', () => client.beta.messages.create({ model:P.MODEL, max_tokens:16000, output_config:{ effort:'low', format:{ type:'json_schema', schema:P.SCHEMA } },
-      betas:['server-side-fallback-2026-07-01'], fallbacks:'default', system:P.systemFor ? P.systemFor(cfg.stores) : P.SYSTEM,
-      messages:[{ role:'user', content:P.userPrompt(info, { voice:$('#aiVoice').value.trim() || (cfg.ai || {}).voice, prompt:$('#aiPrompt').value.trim(), extraHashtags:cfg.extraHashtags, askQuestion:cfg.askQuestion !== false, stores:cfg.stores }) }] }));
+      betas:['server-side-fallback-2026-07-01'], fallbacks:'default', system:P.systemFor ? P.systemFor(isV2(id) ? cfg.stores2 || 'both' : cfg.stores, info.game) : P.SYSTEM,
+      messages:[{ role:'user', content:P.userPrompt(info, { voice:$('#aiVoice').value.trim() || (cfg.ai || {}).voice, prompt:$('#aiPrompt').value.trim(), extraHashtags:cfg.extraHashtags, askQuestion:cfg.askQuestion !== false, stores:isV2(id) ? cfg.stores2 || 'both' : cfg.stores }) }] }));
     if (res.stop_reason === 'refusal') throw new Error('the AI declined this one; try rewording your request');
     const text = res.content.filter(b => b.type === 'text').map(b => b.text).join('');
     let data; try { data = JSON.parse(text); } catch(e){ try { data = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch(e2){ throw new Error('the AI\'s reply wasn\'t in the expected format (' + res.stop_reason + '); please try again'); } }
-    fill(P.finish(data, cfg.stores));
+    fill(P.finish(data, isV2(id) ? cfg.stores2 || 'both' : cfg.stores, info.game));
     say(st, 'Here are the suggestions for ' + label(id) + '. Edit anything, then post now or save them for its scheduled post.');
   } catch(e){ say(st, 'Couldn\'t write captions: ' + (e.message || e), true); }
   $('#btnSuggest').disabled = false;
@@ -2500,7 +2519,7 @@ async function stdCaptions(id){
     const P = await aiModule(), info = await videoInfo(id);
     const name = info.feature ? info.title : label(id);
     const sample = { youtube:{ title:`${name} | Monkey Vine Rush`, videoTitle:`${name} | Monkey Vine Rush, a free iPhone game`, description:info.blurb || '', tags:['Monkey Vine Rush', 'mobile game', 'iPhone game'] }, instagram:{ caption:info.blurb + '\n\nFree on the App Store: link in bio 🔗\n\n#MonkeyVineRush #mobilegame' }, facebook:{ title:`${name} | Monkey Vine Rush`, description:info.blurb || '' }, tiktok:{ title:info.blurb + ' Free on the App Store, link in bio! #MonkeyVineRush #mobilegame' }, x:{ text:info.blurb || '' } };
-    return P.finish(sample);
+    return P.finish(sample, isV2(id) ? cfg.stores2 || 'both' : undefined, info.game);
 }
 $('#btnStd').onclick = async () => {
   if (needWhere()) return;
@@ -2599,6 +2618,8 @@ $('#btnUpload').onclick = async () => {
 // adds it to media/deleted.json so the promo uploads never put it back
 async function removeUpload(id){
   const [custom, index, q, gone, durs] = await Promise.all([readOr('media/custom.json', {}), readOr('media/index.json', {}), readOr('queue.json', []), readOr('media/deleted.json', []), readOr('media/durations.json', {})]);
+  if (isV2(id)){ const list = await readOr('media/v2/index.json', {}); delete list[id];
+    return commitFiles([{ path:'media/v2/' + id + '.mp4', remove:true }, { path:'media/v2/' + id + '.jpg', remove:true }, { path:'media/v2/index.json', b64:jsonB64(list) }, { path:'media/deleted.json', b64:jsonB64([...new Set([...(Array.isArray(gone) ? gone : []), id])]) }, { path:'queue.json', b64:jsonB64(q.filter(x => x !== id)) }], 'Deleted video: ' + label(id)); }
   const files = [{ path:'media/' + (fileOf[id] || (custom[id] || {}).file || id + '.mp4'), remove:true }];
   for (const extra of ['media/posters/' + id + '.jpg', 'media/x/' + id + '.mp4', 'media/wide/' + id + '.mp4', 'media/sfx/' + id + '.m4a'])
     try { await gh('/contents/' + extra); files.push({ path:extra, remove:true }); } catch(e){}
