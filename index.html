@@ -93,6 +93,7 @@ textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radiu
 .rp-hb,.rp-fun{display:flex;flex-direction:column;gap:8px}
 .rp-hbr,.rp-funr{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:10px;align-items:center;font-size:.88rem}
 .rp-hbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp-hbl small{color:var(--muted);margin-left:6px}
+.pl-top{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.pl-top p{margin:0;flex:1 1 220px}.pl-top .rp-seg{flex:0 0 auto}#plBody{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}#plBody>*{margin:0}#plBody[hidden]{display:none}#plBody .rp-hbl{white-space:normal}#plBody .rp-hbr{grid-template-columns:minmax(90px,46%) 1fr auto}
 .rp-hbt{height:14px;background:rgba(255,255,255,.04);border-radius:4px;overflow:hidden}.rp-hbt span{display:block;height:100%;border-radius:0 4px 4px 0}
 .rp-hbr b,.rp-funr b{font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
 .rp-funp{grid-column:2/4;color:var(--muted);font-size:.78rem;margin-top:-4px}
@@ -535,7 +536,7 @@ main{max-width:none}
     </div>
     <p id="rpStatus" class="status" role="status"></p>
     <div class="subtabs rp-tabs" role="tablist" aria-label="Report sections">
-      <button type="button" role="tab" data-rt="overview">Overview</button><button type="button" role="tab" data-rt="suggest">Suggestions</button><button type="button" role="tab" data-rt="stores">Stores</button><button type="button" role="tab" data-rt="social">Social</button><button type="button" role="tab" data-rt="admob">AdMob</button><button type="button" role="tab" data-rt="ads">Ads</button><button type="button" role="tab" data-rt="reviews">Reviews</button>
+      <button type="button" role="tab" data-rt="overview">Overview</button><button type="button" role="tab" data-rt="suggest">Suggestions</button><button type="button" role="tab" data-rt="stores">Stores</button><button type="button" role="tab" data-rt="players">Players</button><button type="button" role="tab" data-rt="social">Social</button><button type="button" role="tab" data-rt="admob">AdMob</button><button type="button" role="tab" data-rt="ads">Ads</button><button type="button" role="tab" data-rt="reviews">Reviews</button>
     </div>
 
     <div class="rp-panel" data-rp="overview">
@@ -563,6 +564,29 @@ main{max-width:none}
       </div>
       <div class="rp-card"><div class="rp-ch"><h3>Downloads per day</h3></div><div id="rpDl2"></div></div>
       <div class="rp-card"><div class="rp-ch"><h3>App health</h3><span class="hint">Google flags apps above its limits in Play search</span></div><div class="rp-kpis rp-small" id="rpHealth"></div></div>
+    </div>
+
+    <div class="rp-panel" data-rp="players" hidden>
+      <div class="pl-top"><p class="hint" id="plNote"></p><div class="rp-seg" role="group" aria-label="Which players"><button type="button" data-plsrc="store">App stores</button><button type="button" data-plsrc="test">TestFlight</button></div></div>
+      <div id="plEmpty" class="rp-card" hidden></div>
+      <div id="plBody">
+      <div class="rp-kpis" id="plKpis"></div>
+      <div class="rp-card"><div class="rp-ch"><h3>Players per day</h3><span class="hint">each device is counted once a day</span></div><div id="plDays"></div></div>
+      <div class="rp-grid2">
+        <div class="rp-card"><div class="rp-ch"><h3>Do new players come back?</h3><span class="hint">on that exact day after their first</span></div><div id="plBack"></div></div>
+        <div class="rp-card"><div class="rp-ch"><h3>What they play</h3><span class="hint">runs started</span></div><div id="plModes"></div></div>
+      </div>
+      <div class="rp-card"><div class="rp-ch"><h3>Levels where players get stuck</h3><span class="hint">lowest share of tries won first</span></div><div class="rp-tablewrap"><table class="rp-table" id="plHard"></table></div></div>
+      <div class="rp-grid2">
+        <div class="rp-card"><div class="rp-ch"><h3>What ends a run</h3></div><div id="plCrash"></div></div>
+        <div class="rp-card"><div class="rp-ch"><h3>Worlds played</h3><span class="hint">levels started</span></div><div id="plWorlds"></div></div>
+        <div class="rp-card"><div class="rp-ch"><h3>What coins are spent on</h3><span class="hint">times bought</span></div><div id="plSpend"></div></div>
+        <div class="rp-card"><div class="rp-ch"><h3>Where coins come from</h3><span class="hint">coins</span></div><div id="plEarn"></div></div>
+        <div class="rp-card"><div class="rp-ch"><h3>Screens opened</h3></div><div id="plScreens"></div></div>
+        <div class="rp-card"><div class="rp-ch"><h3>Mini games and specials</h3><span class="hint">times played</span></div><div id="plMini"></div></div>
+      </div>
+      <div class="rp-card" id="plProbCard"><div class="rp-ch"><h3>Problems the game noticed</h3><span class="hint">errors on players’ devices</span></div><div id="plProb"></div></div>
+      </div>
     </div>
 
     <div class="rp-panel" data-rp="social" hidden>
@@ -3150,7 +3174,7 @@ function renderReports(){
   renderConnections();
 }
 function renderTab(t){
-  try { ({ overview:renderOverview, suggest:renderSuggest, stores:renderStores, social:renderSocial, admob:renderAdmob, ads:renderAds, reviews:renderReviews })[t](); }
+  try { ({ overview:renderOverview, suggest:renderSuggest, stores:renderStores, players:renderPlayers, social:renderSocial, admob:renderAdmob, ads:renderAds, reviews:renderReviews })[t](); }
   catch (e) { console.warn('report tab', t, e); }
 }
 
@@ -3612,6 +3636,42 @@ function renderConnections(){
   const lab = { ok:['✓', 'Connected'], partial:['◐', 'Partly connected'], needs:['○', 'Needs connecting'], error:['⚠', 'Problem'] };
   $('#rpConn').innerHTML = conn.map(([k, name, s]) => { s = s || { status:'needs' }; const [ic, t] = lab[s.status] || lab.needs;
     return `<li><span class="rp-dot" style="background:${RP_COL[k]}"></span><b>${esc(name)}</b> <span class="rp-st ${s.status === 'ok' ? 'good' : s.status === 'error' ? 'bad' : 'mid'}">${ic} ${t}</span>${s.note ? `<p>${esc(s.note)}</p>` : ''}</li>`; }).join('');
+}
+
+// ---------- players: what people do inside Monkey Vine Rush 2 (anonymous totals, reports/players.json from src/players.js) ----------
+const PL_WORLD = {"jungle": "Jungle Canopy", "frost": "Frosty Peaks", "volcano": "Volcano Ridge", "cosmic": "Cosmic Grove", "shores": "Sunny Shores", "bamboo": "Bamboo Valley", "desert": "Desert Dunes", "haunted": "Haunted Hollow", "candy": "Candy Kingdom", "reef": "Coral Reef", "glowcap": "Glowcap Forest", "autumn": "Autumn Woods", "blossom": "Blossom Hills", "thunder": "Thunder Peaks", "caverns": "Crystal Caverns", "bayou": "Bayou Swamp", "sky": "Sky Islands", "neon": "Neon City Park", "ruins": "Ancient Ruins", "tundra": "Aurora Tundra", "toxic": "Toxic Wasteland", "savanna": "Savanna Sunset", "dream": "Dream Garden", "paradise": "Banana Paradise"};
+const PL_WORD = { level:'Levels', endless:'Endless', special:'Specials', daily:'Daily challenge', event:'Weekly event', tutorial:'Tutorial', shop:'Shop', world:'Opening worlds', rush:'Endless runs', bonus:'Bonuses', pack:'Coin packs bought', video:'Watching a video', tut:'Finishing the tutorial', run:'Playing levels', prize:'Prizes', plevel:'Player level rewards', page:'Relic pages', mission:'Missions', invite:'Inviting a friend', invited:'Invited by a friend', gift:'Daily gift', chal:'Daily challenge', bossrush:'Boss Rush', badge:'Badges',
+  frenzy:'Banana Frenzy', vines:'Vine Marathon', boss:'Boss Rush', turbo:'Turbo Run', escape:'Great Escape', catch:'Banana Catch', bonk:'Coconut Bonk', stack:'Crate Stack', pairs:'Fruit Pairs', parrot:'Parrot Says', bubbles:'Bubble Pop', count:'Quick Count', snake:'Vine Snake', dodge:'Rock Dodge', beat:'Jungle Drums', colours:'Colour Clash', sums:'Quick Sums', slide:'Slide Puzzle', spot:'Spot It', darts:'Balloon Darts', react:'Quick Paws', sort:'Banana Sort', bash:'Coconut Bash', higher:'Higher Or Lower' };
+const PL_SCREEN = { coins:'Coin shop', levels:'Level picker', worlds:'Worlds', settings:'Settings', rushinfo:'About Endless', privacy:'Privacy policy', pause:'Paused', welcome:'Welcome', store:'Shop', starter:'Starter offer', stars:'Stars', report:'Report a problem', remind:'Reminders', puget:'Get a power-up', profile:'Locker', pre:'Before a level', powers:'Power-up guide', plvl:'Player level', parents:'For parents', missions:'Missions', level:'Level', invite:'Invite a friend', howto:'How to play', goals:'Goals', gate:'Grown-up check', event:'Weekly event', daily:'Daily gift', confirm:'Confirm', chal:'Daily challenge', book:'Relics', bank:'Coin history', badges:'Badges', boards:'Leaderboards' };
+let plData = null, plSrc = null; try { plSrc = localStorage.getItem('plSrc'); } catch (e) {}
+document.querySelectorAll('[data-plsrc]').forEach(b => b.onclick = () => { plSrc = b.dataset.plsrc; try { localStorage.setItem('plSrc', plSrc); } catch (e) {} renderPlayers(); });
+async function renderPlayers(){
+  if (!plData || plData.for !== rpData.at){ $('#plNote').textContent = 'Loading…'; try { plData = (await readFile('reports/players.json')).data; } catch (e) { plData = { days:[], w:{} }; } plData.for = rpData.at; }
+  const D = plData, has = s => D.days.some(d => d[1] === s), src = plSrc || (has('store') ? 'store' : 'test'), T = (D.w[rpPer] || []).filter(r => r[0] === src), from = D.from ? D.from[rpPer] : '';
+  const word = k => PL_WORLD[k] || PL_WORD[k] || k.charAt(0).toUpperCase() + k.slice(1), by = ev => { const o = {}; for (const [, e, k, n] of T) if (e === ev) o[k] = (o[k] || 0) + n; return Object.entries(o).sort((a, b) => b[1] - a[1]); }, sum = ev => by(ev).reduce((s, x) => s + x[1], 0);
+  document.querySelectorAll('[data-plsrc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.plsrc === src)));
+  $('#plNote').textContent = 'Monkey Vine Rush 2, ' + rpPerLabel() + '. Anonymous totals: nobody can be picked out.';
+  $('#plEmpty').hidden = T.length > 0; $('#plBody').hidden = !T.length;
+  if (!T.length){ $('#plEmpty').innerHTML = `<p class="rp-empty">${src === 'store' ? 'Nothing from the app stores yet. Figures start once the first version with play counts is live there.' : 'Nothing from TestFlight in this period yet. Figures arrive as testers open the newest build.'}</p>`; return; }
+  const days = [], end = new Date(); for (let t = new Date(from + 'T12:00:00Z'); t <= end || t.toISOString().slice(0, 10) === end.toISOString().slice(0, 10); t = new Date(+t + 864e5)) days.push(t.toISOString().slice(0, 10));
+  const first = D.days.find(d => d[1] === src)[0], dl = days.filter(d => d >= first), on = (d, ev, p) => D.days.reduce((s, r) => s + (r[0] === d && r[1] === src && r[3] === ev && (!p || r[2] === p) ? r[4] : 0), 0);
+  const visits = sum('player'), fresh = sum('new'), start = Object.fromEntries(by('start')), win = Object.fromEntries(by('win')), done = sum('win') + sum('lose') + sum('quit'), vids = Object.fromEntries(by('video')), asked = sum('video');
+  $('#plKpis').innerHTML = [ kpi('New players', rpN(fresh), '', rpSpark(dl.map(d => on(d, 'new')), '#3987e5'), 'first time they opened it'),
+    kpi('Players a day', rpN(visits/Math.max(1, dl.length)), '', rpSpark(dl.map(d => on(d, 'player')), '#3987e5'), 'on average'),
+    kpi('Minutes a day', visits ? rpN(sum('mins')/visits) : '–', '', '', 'per player'), kpi('Runs started', rpN(sum('start')), '', rpSpark(dl.map(d => on(d, 'start')), '#3987e5'), visits ? rpN(sum('start')/visits) + ' per player a day' : ''),
+    kpi('Runs won', done ? rpPct(sum('win')/done*100) : '–', '', '', 'of runs that ended'), kpi('Tutorial finished', rpN(sum('tut')), '', '', fresh ? 'by ' + rpN(fresh) + ' new players' : ''),
+    kpi('Videos watched', rpN(vids.watched || 0), '', '', asked ? rpPct((vids.watched || 0)/asked*100) + ' of those asked for' : 'for a reward'), kpi('Problems', rpN(sum('problem')), '', '', 'errors noticed') ].join('');
+  rpBars($('#plDays'), dl, [['amIos', 'ios'], ['amAnd', 'android']].filter(([, p]) => dl.some(d => on(d, 'player', p))).map(([key, p]) => ({ key, vals:dl.map(d => on(d, 'player', p)) })), rpN, 'Nobody has played in this period yet.');
+  const back = Object.fromEntries(by('back')), H = (id, L, empty, f = rpN) => rpHBars($(id), L.slice(0, 12).map(([label, value]) => ({ label, value })), f, empty), named = ev => by(ev).map(([k, n]) => [word(k), n]);
+  H('#plBack', fresh ? [1, 3, 7, 14, 30].filter(n => (Date.now() - new Date(first + 'T12:00:00Z'))/864e5 >= n - .5).map(n => ['After ' + n + (n > 1 ? ' days' : ' day'), Math.min(100, (back['day ' + n] || 0)/fresh*100)]) : [], 'Appears once new players have had time to come back.', rpPct);
+  H('#plModes', named('mode'), 'No runs yet.'); H('#plCrash', by('crash'), 'No crashes into things yet.'); H('#plSpend', named('spend'), 'Nothing bought with coins yet.'); H('#plEarn', named('earn'), 'No coins earned yet.');
+  H('#plScreens', by('screen').map(([k, n]) => [PL_SCREEN[k] || word(k), n]), 'No screens opened yet.');
+  const wd = {}; for (const k in start){ const m = /^([a-z]+) \d+$/.exec(k); if (m) wd[m[1]] = (wd[m[1]] || 0) + start[k]; } H('#plWorlds', Object.entries(wd).sort((a, b) => b[1] - a[1]).map(([k, n]) => [word(k), n]), 'No levels started yet.');
+  H('#plMini', [...named('mini'), ...by('start').filter(([k]) => /^special /.test(k)).map(([k, n]) => [word(k.slice(8)), n])].sort((a, b) => b[1] - a[1]), 'None played yet.');
+  // a level needs a few tries before its share means anything
+  const MIN = src === 'test' ? 2 : 10, hard = Object.entries(start).map(([k, n]) => [/^([a-z]+) (\d+)$/.exec(k), n, win[k] || 0]).filter(x => x[0] && x[1] >= MIN).sort((a, b) => a[2]/a[1] - b[2]/b[1] || b[1] - a[1]).slice(0, 15);
+  $('#plHard').innerHTML = hard.length ? '<thead><tr><th>Level</th><th class="n">Tries</th><th class="n">Won</th><th class="n">Share won</th></tr></thead><tbody>' + hard.map(([m, n, w]) => `<tr><td>${esc(word(m[1]))} ${m[2]}</td><td class="n">${rpN(n)}</td><td class="n">${rpN(w)}</td><td class="n">${rpPct(Math.min(100, w/n*100))}</td></tr>`).join('') + '</tbody>' : `<tbody><tr><td class="rp-empty">Appears once levels have been tried at least ${MIN} times.</td></tr></tbody>`;
+  $('#plProbCard').hidden = !sum('problem'); H('#plProb', by('problem'), '');
 }
 
 // ---------- charts ----------
