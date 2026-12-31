@@ -446,6 +446,7 @@ main{max-width:none}
 .g2 { display:inline-block; padding:1px 7px; border-radius:99px; background:#1f7a4d; color:#fff; font-weight:700; font-size:.85em; }
 .pager .gap { font-style:normal; opacity:.6; align-self:center; }
 .slot .sgame { width:auto; max-width:100%; }
+body.one-off .slot .grp:has(.sgame) { display:none; }
 </style>
 </head>
 <body>
@@ -943,7 +944,9 @@ main{max-width:none}
 
   <section data-tab="schedule">
     <div class="shead"><h2>Rules</h2><p class="sub">How the next video is chosen. Coming up on the Dashboard shows exactly what they'll post.</p></div>
-    <div class="setting"><div><b>Which game to post</b><small id="gameNote">Every posting time uses this unless you choose a game for that time.</small></div><select id="rGame"><option value="1">Monkey Vine Rush</option><option value="2">Monkey Vine Rush 2</option><option value="both">Both games</option></select></div>
+    <div class="setting"><div><b>Monkey Vine Rush 1 videos</b><small id="oneNote">On: they can be posted. Turn this off and the schedule never posts one again. They are also hidden from Videos and New post, but nothing is deleted.</small></div><input class="switch" id="rOne" type="checkbox" checked aria-label="Monkey Vine Rush 1 videos"></div>
+    <p class="status err" id="oneWarn" hidden></p>
+    <div class="setting" id="gameRow"><div><b>Which game to post</b><small id="gameNote">Every posting time uses this unless you choose a game for that time.</small></div><select id="rGame"><option value="1">Monkey Vine Rush</option><option value="2">Monkey Vine Rush 2</option><option value="both">Both games</option></select></div>
     <div class="setting"><div><b>Which video goes next</b></div>
       <select id="rOrder">
         <option value="mix">Mix it up (vary level play, rush, boss and Perfect Run)</option>
@@ -1431,8 +1434,18 @@ const WORLD_NAMES = {};
 // the name: worked out here so they can be filtered by world and sorted in level order (user, 2026-11-27)
 const wIdx = () => { if (!wIdx.m || wIdx.n !== vFiles.length){ wIdx.m = new Map(); for (const id of vFiles){ const m = /^w(\d+)-([a-z]+)-/.exec(id); if (m) wIdx.m.set(m[2], m[1]); } wIdx.n = vFiles.length; } return wIdx.m; };
 const lvlParts = id => { const m = /^f-(?:nm|n\d+-perfect)-([a-z]+)-(\d+)$/.exec(id); return m && wIdx().has(m[1]) ? { world:wIdx().get(m[1]), lvl:+m[2] } : null; };
+// Monkey Vine Rush 1 switched off (Schedule > Rules): the note under it, and the game choices it overrides
+const oneOff = () => !$('#rOne').checked;
+function oneState(){
+  const off = oneOff(), out = $('#stores2').value, w = $('#oneWarn');
+  $('#gameRow').hidden = off; document.body.classList.toggle('one-off', off);
+  w.hidden = !(off && !out); w.textContent = 'Nothing posts by itself yet: Monkey Vine Rush 2 is set to Not out yet. When it is in the stores, change that on the Platforms tab.';
+}
+$('#rOne').addEventListener('change', () => { oneState(); vPage = 0; renderVideos(true); renderPicker(); });
+$('#stores2').addEventListener('change', oneState);
 function passes(id, p = 'v'){
   const g = $('#' + p + 'Game').value; if (g && (isV2(id) ? '2' : '1') !== g) return false;
+  if (!g && oneOff() && !isV2(id) && !id.startsWith('u-')) return false;   // the first game is switched off: only shown when its filter is picked
   const tags = id.startsWith('u-') ? (customs[id] || {}) : null, w = $('#' + p + 'World').value, t = $('#' + p + 'Type').value, st = $('#' + p + 'Status').value, m = /^w(\d+)-([a-z]+)-([a-z]+)(?:-(\d+))?$/.exec(id);
   const lp = lvlParts(id), two = isV2(id) ? v2s[id] || {} : null, wNo = two ? wIdx().get(two.world) : m ? m[1] : lp ? lp.world : tags && tags.world, kind = two ? { nomistakes:'nm', awesome:'aw', feature:'f' }[two.kind] || two.kind : m ? m[3] : tags && tags.kind;
   if (w && wNo !== w) return false;
@@ -2102,7 +2115,7 @@ function slotRules(s){
   L.push(on.length ? '<b>Where:</b> ' + listAnd(on.map(k => NAME[k] + (['youtube', 'facebook', 'instagram'].includes(k) ? ' (' + listAnd(slotPlaces(s, k).map(p => PLACE_NAME[p] || p)) + ')' : ''))) + '.'
                    : '<b>Where:</b> nowhere: every platform picked here is switched off on the Platforms tab.');
   if (skipped.length) L.push(listAnd(skipped.map(k => NAME[k])) + (skipped.length > 1 ? ' are' : ' is') + ' switched off on the Platforms tab, so ' + (skipped.length > 1 ? 'they get' : 'it gets') + ' nothing from this time.');
-  { const g = s.game || v('rGame') || '1', out = v('stores2');
+  { const g = oneOff() ? '2' : s.game || v('rGame') || '1', out = v('stores2');
     L.push('<b>Game:</b> ' + ({ 1:'Monkey Vine Rush only', 2:'Monkey Vine Rush 2 only', both:'both games' }[g]) + '.' + (g !== '1' && !out ? (g === '2' ? ' <b>Nothing posts yet:</b>' : ' Only the first one posts for now:') + ' Monkey Vine Rush 2 is set to Not out yet on the Platforms tab.' : '')); }
   L.push('<b>Videos:</b> ' + (kinds.length ? what + ' only' : 'any type') + '. ' + (per && on.length > 1 ? 'Each platform gets its own video.' : 'The same video goes to every platform.'));
   const pick = order === 'random' ? 'chosen at random'
@@ -2212,7 +2225,7 @@ function render(){
   $('#dFbReel').checked = pl('facebook').includes('reels'); $('#dFbVideo').checked = pl('facebook').includes('video'); $('#dFbStory').checked = pl('facebook').includes('story'); $('#dIgReel').checked = pl('instagram').includes('reels'); $('#dIgStory').checked = pl('instagram').includes('story');
   const td = cfg.tiktok || {}; $('#tdCom').checked = td.allowComment !== false; $('#tdDuet').checked = td.allowDuet !== false; $('#tdStitch').checked = td.allowStitch !== false; $('#tdBrand').checked = td.yourBrand !== false;
   cfg.notify = cfg.notify || { enabled:true, email:OWNER }; $('#nOn').checked = cfg.notify.enabled !== false; $('#nEmail').value = cfg.notify.email || '';
-  cfg.rules = cfg.rules || {}; $('#rGame').value = ['2', 'both'].includes(cfg.rules.game) ? cfg.rules.game : '1'; $('#rOrder').value = cfg.rules.order === 'random' ? 'random' : 'mix'; $('#rWorld').checked = !!cfg.rules.noSameWorld; $('#rPer').checked = !!cfg.rules.perPlatform; $('#rMax').value = cfg.rules.maxPerDay || 0; $('#rFrom').value = cfg.rules.pauseFrom || ''; $('#rTo').value = cfg.rules.pauseTo || '';
+  cfg.rules = cfg.rules || {}; $('#rOne').checked = !cfg.rules.off1; $('#rGame').value = ['2', 'both'].includes(cfg.rules.game) ? cfg.rules.game : '1'; oneState(); $('#rOrder').value = cfg.rules.order === 'random' ? 'random' : 'mix'; $('#rWorld').checked = !!cfg.rules.noSameWorld; $('#rPer').checked = !!cfg.rules.perPlatform; $('#rMax').value = cfg.rules.maxPerDay || 0; $('#rFrom').value = cfg.rules.pauseFrom || ''; $('#rTo').value = cfg.rules.pauseTo || '';
   cfg.ai = cfg.ai || { enabled:true, voice:'' }; $('#aiOn').checked = cfg.ai.enabled !== false; $('#aiVoice').value = cfg.ai.voice || '';
   $('#pickVideo').innerHTML = '<option value="">Next in line</option>' + queue.map(id => `<option value="${id}">${esc(label(id))}${(state.posted || {})[id] ? ' (posted)' : ''}</option>`).join('');
   renderSlots(); renderQueue();
@@ -2231,7 +2244,7 @@ function collect(){
   cfg.instagram = { ...(cfg.instagram || {}), places:places('#dIgReel', '#dIgStory').length ? places('#dIgReel', '#dIgStory') : ['reels'] };
   cfg.tiktok = { ...(cfg.tiktok || {}), allowComment:$('#tdCom').checked, allowDuet:$('#tdDuet').checked, allowStitch:$('#tdStitch').checked, yourBrand:$('#tdBrand').checked };
   cfg.notify = { ...(cfg.notify || {}), enabled:$('#nOn').checked, email:$('#nEmail').value.trim() };
-  cfg.rules = { game:$('#rGame').value, order:$('#rOrder').value, noSameWorld:$('#rWorld').checked, perPlatform:$('#rPer').checked, maxPerDay:Math.max(0, Math.min(24, parseInt($('#rMax').value, 10) || 0)), pauseFrom:$('#rFrom').value, pauseTo:$('#rTo').value };
+  cfg.rules = { game:$('#rGame').value, ...($('#rOne').checked ? {} : { off1:true }), order:$('#rOrder').value, noSameWorld:$('#rWorld').checked, perPlatform:$('#rPer').checked, maxPerDay:Math.max(0, Math.min(24, parseInt($('#rMax').value, 10) || 0)), pauseFrom:$('#rFrom').value, pauseTo:$('#rTo').value };
   if (cfg.rules.pauseFrom && cfg.rules.pauseTo && cfg.rules.pauseTo < cfg.rules.pauseFrom) [cfg.rules.pauseFrom, cfg.rules.pauseTo] = [cfg.rules.pauseTo, cfg.rules.pauseFrom];
   cfg.slots = cfg.slots.filter(s => s.days.length);
 }
@@ -2281,7 +2294,7 @@ async function upcoming(count = 10){
     }
   }
   const skip = new Set(cfg.skip || []);
-  const left = R.poolOf(queue, [...mediaIds]).filter(v => !skip.has(v) && mediaIds.has(v) && ready.some(k => !R.usedOn(state, v, k))).length;
+  const left = R.poolOf(queue, [...mediaIds]).filter(v => !skip.has(v) && mediaIds.has(v) && !(R.game1Off && R.game1Off(cfg) && !isV2(v)) && ready.some(k => !R.usedOn(state, v, k))).length;
   return { slots:out, ready:setUp ? ready : [], left };
 }
 let upPage = 0;
