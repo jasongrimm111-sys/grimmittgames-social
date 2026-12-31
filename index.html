@@ -444,7 +444,7 @@ main{max-width:none}
 .bootring{width:56px;height:56px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);animation:ptrspin .8s linear infinite}
 @media (prefers-reduced-motion:reduce){.bootring{animation-duration:2.4s}}
 /* Monkey Vine Rush 2's videos, marked wherever both games are listed */
-.g2 { display:inline-block; padding:1px 7px; border-radius:99px; background:#1f7a4d; color:#fff; font-weight:700; font-size:.85em; }
+.g2 { display:inline-block; padding:1px 7px; border-radius:99px; background:#1f7a4d; color:#fff; font-weight:700; font-size:.85em; }.g2.g1{background:#ffffff14;color:inherit;opacity:.85}
 .pager .gap { font-style:normal; opacity:.6; align-self:center; }
 .slot .sgame { width:auto; max-width:100%; }
 body.one-off .slot .grp:has(.sgame) { display:none; }
@@ -664,6 +664,9 @@ body.one-off .slot .grp:has(.sgame) { display:none; }
     </div>
     <div id="adForm" class="ad-form" hidden>
       <h3>Where and what for</h3>
+      <p class="ad-plat-q">Which game is this ad for?</p>
+      <div class="ad-plats" id="adGames" role="radiogroup" aria-label="Game for this ad"></div>
+      <p class="hint" id="adGameNote" hidden></p>
       <p class="ad-plat-q">Which platform is this ad for? <span class="hint">Pick one. Make another ad for each other platform.</span></p>
       <div class="ad-plats" id="adPlats" role="radiogroup" aria-label="Platform for this ad"></div>
       <label for="adBrief">What should this ad do? <span class="hint">(optional)</span></label>
@@ -678,7 +681,7 @@ body.one-off .slot .grp:has(.sgame) { display:none; }
             <label for="adName">Name <span class="hint">(only you see this)</span></label><input id="adName" type="text" maxlength="80">
             <div data-adp="meta tiktok google"><label for="adVideo">Video</label><select id="adVideo"></select>
             <div class="ad-vid"><img id="adPoster" alt=""><p class="hint" id="adVideoWhy"></p></div></div>
-            <p class="hint" data-adp="meta tiktok google">The ad links to <b>download.monkeyvinerush.com</b>, which opens the right store.</p><p class="hint" data-adp="asa">Apple Search Ads shows your App Store page in App Store search results for the keywords below. It uses your store listing, not a video.</p>
+            <p class="hint" data-adp="meta tiktok google">The ad links to <b id="adLinkTo">download.monkeyvinerush.com</b>, which opens the right store.</p><p class="hint" data-adp="asa">Apple Search Ads shows your App Store page in App Store search results for the keywords below. It uses your store listing, not a video.</p>
           </div>
           <div class="rp-card">
             <h3>Audience</h3>
@@ -1056,7 +1059,10 @@ body.one-off .slot .grp:has(.sgame) { display:none; }
   </section>
 
   <section data-tab="outreach" id="outreach">
-    <div class="shead"><h2>Review requests</h2><p class="sub">Email reviewers, journalists and creators about Monkey Vine Rush, one personal email each, from jason@grimmittgames.com.</p></div>
+    <div class="shead"><h2>Review requests</h2><p class="sub">Email reviewers, journalists and creators about your games, one personal email each, from jason@grimmittgames.com.</p></div>
+    <p class="ad-plat-q">Which game is this email about?</p>
+    <div class="ad-plats" id="oGames" role="radiogroup" aria-label="Game for this email"></div>
+    <p class="hint" id="oGameNote" hidden></p>
     <div class="setting"><div><b>Who to send to</b><small>Paste addresses: one per line, or "Name &lt;email&gt;", or "email, Name". Names make the greeting personal.</small></div></div>
     <textarea id="oList" rows="6" placeholder="Alex Smith <alex@pocketgamer.example>&#10;reviews@appadvice.example&#10;sam@creator.example, Sam"></textarea>
     <p class="hint" id="oCount"></p>
@@ -1389,6 +1395,8 @@ const raw = async path => { const res = await fetch(API + '/contents/' + path, {
 let created = {}; const fileOf = {};
 const byNewest = ids => [...ids].sort((a, b) => String(created[b] || '').localeCompare(String(created[a] || '')) || queue.indexOf(a) - queue.indexOf(b));
 const posters = {};
+// which game a video is from, shown wherever a video is named (user, 2026-12-31)
+const gTag = g => String(g) === '2' ? '<span class="g2">Vine Rush 2</span> ' : '<span class="g2 g1">Vine Rush</span> ', gTagOf = id => !id || id.startsWith('u-') ? '' : gTag(isV2(id) ? 2 : 1);
 const poster = id => posters[id] = posters[id] || raw((isV2(id) ? 'media/v2/' : 'media/posters/') + id + '.jpg');
 const when = id => created[id] ? new Date(created[id]).toLocaleString(undefined, { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
 let pPage = 0, pSig = '';
@@ -1401,9 +1409,9 @@ function renderPicker(){
   const ids = all.slice(pPage*P_PER, pPage*P_PER + P_PER), pg = $('#pPager'); pg.hidden = pages < 2;
   pg.innerHTML = `<button type="button" class="ghost sm" data-d="-1"${pPage === 0 ? ' disabled' : ''}>← Previous</button><span class="hint">Page ${pPage + 1} of ${pages} · ${all.length} videos</span><button type="button" class="ghost sm" data-d="1"${pPage >= pages - 1 ? ' disabled' : ''}>Next →</button>`;
   pg.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { pPage += +b.dataset.d; renderPicker(); box.scrollIntoView({ behavior:'smooth', block:'start' }); });
-  box.innerHTML = `<div class="pick" data-id="" aria-pressed="${!cur}"><span class="im">Next in line<br>${nextId ? esc(label(nextId).split(' · ').slice(0, 2).join(' · ')) : ''}</span><b>Next in line</b><small>whatever is due next</small><button type="button" class="sm sel">Select</button></div>`
+  box.innerHTML = `<div class="pick" data-id="" aria-pressed="${!cur}"><span class="im">Next in line<br>${nextId ? esc(label(nextId).split(' · ').slice(0, 2).join(' · ')) : ''}</span><b>Next in line</b><small>${nextId ? gTagOf(nextId) : ''}whatever is due next</small><button type="button" class="sm sel">Select</button></div>`
     + (all.length ? '' : '<p class="hint" style="grid-column:1 / -1">No videos match these filters.</p>')
-    + ids.map(id => { const p = Object.keys((state.posted || {})[id] || {}); return `<div class="pick" data-id="${id}" aria-pressed="${cur === id}"><button type="button" class="im" aria-label="Play ${esc(label(id))}"><span class="tapplay">▶</span>${lenOf(id) ? `<span class="len">${fmtLen(lenOf(id))}</span>` : ''}</button><b>${esc(label(id))}</b><small>${isV2(id) ? '<span class="g2">Vine Rush 2</span> ' : ''}${when(id) ? 'Updated ' + when(id) : ''}${p.length ? ' · posted to ' + p.length : ''}${planned.has(id) ? ' · your captions' : ''}</small><button type="button" class="sm sel">Select</button></div>`; }).join('');
+    + ids.map(id => { const p = Object.keys((state.posted || {})[id] || {}); return `<div class="pick" data-id="${id}" aria-pressed="${cur === id}"><button type="button" class="im" aria-label="Play ${esc(label(id))}"><span class="tapplay">▶</span>${lenOf(id) ? `<span class="len">${fmtLen(lenOf(id))}</span>` : ''}</button><b>${esc(label(id))}</b><small>${gTagOf(id)}${when(id) ? 'Updated ' + when(id) : ''}${p.length ? ' · posted to ' + p.length : ''}${planned.has(id) ? ' · your captions' : ''}</small><button type="button" class="sm sel">Select</button></div>`; }).join('');
   box.querySelectorAll('.pick[data-id]').forEach(b => {
     if (b.dataset.id) poster(b.dataset.id).then(u => b.querySelector('.im').style.backgroundImage = `url(${u})`).catch(() => {});
     b.querySelector('.sel').onclick = () => chooseAndNext(b.dataset.id);
@@ -1988,7 +1996,7 @@ async function renderVideos(keepPage = false){
   for (const id of order){
     const posted = Object.keys((state.posted || {})[id] || {});
     const d = document.createElement('div'); d.className = 'vcard';
-    d.innerHTML = `<button class="pv" type="button" aria-label="Play ${esc(label(id))}">${lenOf(id) ? `<span class="len">${fmtLen(lenOf(id))}</span>` : ''}</button><b>${esc(label(id))}</b><small>${isV2(id) ? '<span class="g2">Vine Rush 2</span> ' : ''}${when(id) ? 'Updated ' + when(id) + ' · ' : ''}${posted.length ? 'Posted to ' + posted.join(', ') : 'Not posted yet'}</small><div class="vb"><button type="button" data-a="dl" title="1080 × 1920: TikTok, Instagram Reels, YouTube Shorts, Facebook Reels">Download 9:16</button>${xs.has(id) ? '<button type="button" data-a="dlx" title="1080 × 1350: X">Download 4:5 (X)</button>' : ''}<button type="button" data-a="post">New post</button><button type="button" class="ghost" data-a="rm">Delete</button></div>`;
+    d.innerHTML = `<button class="pv" type="button" aria-label="Play ${esc(label(id))}">${lenOf(id) ? `<span class="len">${fmtLen(lenOf(id))}</span>` : ''}</button><b>${esc(label(id))}</b><small>${gTagOf(id)}${when(id) ? 'Updated ' + when(id) + ' · ' : ''}${posted.length ? 'Posted to ' + posted.join(', ') : 'Not posted yet'}</small><div class="vb"><button type="button" data-a="dl" title="1080 × 1920: TikTok, Instagram Reels, YouTube Shorts, Facebook Reels">Download 9:16</button>${xs.has(id) ? '<button type="button" data-a="dlx" title="1080 × 1350: X">Download 4:5 (X)</button>' : ''}<button type="button" data-a="post">New post</button><button type="button" class="ghost" data-a="rm">Delete</button></div>`;
     box.appendChild(d);
     poster(id).then(u => d.querySelector('.pv').style.backgroundImage = `url(${u})`).catch(() => {});
     d.querySelector('.pv').onclick = e => { const b = e.currentTarget; b.disabled = true; playVideo(id, v => { if (v){ v.controls = true; b.replaceWith(v); replayOnEnd(v); } else b.disabled = false; }, false, undefined, b); };
@@ -2070,11 +2078,11 @@ async function renderHistory(){
   const hp = new Set([...(hidden.posted || []), ...removedHere.posted]), hf = new Set([...(hidden.failed || []), ...removedHere.failed]);
   const rows = []; for (const [vid, p] of Object.entries(state.posted || {})) for (const [k, v] of Object.entries(p)) rows.push({ ...v, vid, k });
   rows.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  pageList('history', rows, r => `<li><span class="n">${ICON[r.k] || '•'}</span><span class="t">${esc(label(r.vid))} ${SRC[r.source] || ''}<small>${NAME[r.k] || r.k}${r.places ? ' ' + r.places.map(p => ({ story:'Story', reels:'Reels', shorts:'Shorts', video:'Video' })[p] || p).join(' + ') : ''} · ${new Date(r.at).toLocaleString()}${r.privacy ? ' · ' + esc(r.privacy) : ''}</small>${r.text ? `<small>${esc(r.text.split('\n')[0].slice(0, 140))}</small>` : ''}</span><span class="b">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Open</a>` : ''}<button type="button" data-unpost="${esc(r.vid)}" data-k="${r.k}" title="Delete this record: the video counts as not posted to this platform, so it can be posted there again">Remove</button></span></li>`,
+  pageList('history', rows, r => `<li><span class="n">${ICON[r.k] || '•'}</span><span class="t">${esc(label(r.vid))} ${SRC[r.source] || ''}<small>${gTagOf(r.vid)}${NAME[r.k] || r.k}${r.places ? ' ' + r.places.map(p => ({ story:'Story', reels:'Reels', shorts:'Shorts', video:'Video' })[p] || p).join(' + ') : ''} · ${new Date(r.at).toLocaleString()}${r.privacy ? ' · ' + esc(r.privacy) : ''}</small>${r.text ? `<small>${esc(r.text.split('\n')[0].slice(0, 140))}</small>` : ''}</span><span class="b">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Open</a>` : ''}<button type="button" data-unpost="${esc(r.vid)}" data-k="${r.k}" title="Delete this record: the video counts as not posted to this platform, so it can be posted there again">Remove</button></span></li>`,
     '<li><span></span><span class="t">Nothing posted yet.</span><span></span></li>');
   const probs = []; for (const [id, p] of Object.entries(state.failed || {})) for (const [k, v] of Object.entries(p)) if (!hf.has(id + '|' + k + '|' + v.at)) probs.push({ id, k, ...v });
   probs.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  pageList('problems', probs, r => `<li><span class="n prob">!</span><span class="t">${esc(label(r.id))} · ${NAME[r.k] || r.k}<small>${new Date(r.at).toLocaleString()}</small><small class="prob">${esc(r.error)}</small></span><span class="b"><button type="button" data-retry="${esc(r.id)}" data-k="${r.k}">Try again</button><button type="button" data-hide="failed" data-key="${esc(r.id + '|' + r.k + '|' + r.at)}">Remove</button></span></li>`,
+  pageList('problems', probs, r => `<li><span class="n prob">!</span><span class="t">${esc(label(r.id))} · ${NAME[r.k] || r.k}<small>${gTagOf(r.id)}${new Date(r.at).toLocaleString()}</small><small class="prob">${esc(r.error)}</small></span><span class="b"><button type="button" data-retry="${esc(r.id)}" data-k="${r.k}">Try again</button><button type="button" data-hide="failed" data-key="${esc(r.id + '|' + r.k + '|' + r.at)}">Remove</button></span></li>`,
     '<li><span></span><span class="t">No problems.</span><span></span></li>');
   document.querySelectorAll('[data-retry]').forEach(b => b.onclick = () => dispatch({ video:b.dataset.retry, platform:b.dataset.k }));
   document.querySelectorAll('[data-unpost]').forEach(b => b.onclick = async () => {
@@ -2175,7 +2183,7 @@ function renderQueue(){
     const p = (state.posted || {})[id] || {}, where = Object.keys(p);
     const li = document.createElement('li'); li.className = (skip.has(id) ? 'skipped' : '') + (where.length ? ' done' : '');
     li.dataset.id = id;
-    li.innerHTML = `<span class="grip" title="Drag to reorder" aria-hidden="true">⠿</span><span class="n">${i + 1}</span><span class="th"></span><span class="t">${esc(label(id))}<small>${where.length ? 'Posted to ' + where.join(', ') : id}</small></span>
+    li.innerHTML = `<span class="grip" title="Drag to reorder" aria-hidden="true">⠿</span><span class="n">${i + 1}</span><span class="th"></span><span class="t">${esc(label(id))}<small>${gTagOf(id)}${where.length ? 'Posted to ' + where.join(', ') : id}</small></span>
       <span class="b"><button type="button" aria-label="Move up">↑</button><button type="button" aria-label="Move down">↓</button><button type="button">${skip.has(id) ? 'Unskip' : 'Skip'}</button></span>`;
     const [up, down, sk] = li.querySelectorAll('.b button');
     up.disabled = i === 0; down.disabled = i === queue.length - 1;
@@ -2231,7 +2239,7 @@ function render(){
   cfg.notify = cfg.notify || { enabled:true, email:OWNER }; $('#nOn').checked = cfg.notify.enabled !== false; $('#nEmail').value = cfg.notify.email || '';
   cfg.rules = cfg.rules || {}; $('#rOne').checked = !cfg.rules.off1; $('#rGame').value = ['2', 'both'].includes(cfg.rules.game) ? cfg.rules.game : '1'; oneState(); $('#rOrder').value = cfg.rules.order === 'random' ? 'random' : 'mix'; $('#rWorld').checked = !!cfg.rules.noSameWorld; $('#rPer').checked = !!cfg.rules.perPlatform; $('#rMax').value = cfg.rules.maxPerDay || 0; $('#rFrom').value = cfg.rules.pauseFrom || ''; $('#rTo').value = cfg.rules.pauseTo || '';
   cfg.ai = cfg.ai || { enabled:true, voice:'' }; $('#aiOn').checked = cfg.ai.enabled !== false; $('#aiVoice').value = cfg.ai.voice || '';
-  $('#pickVideo').innerHTML = '<option value="">Next in line</option>' + queue.map(id => `<option value="${id}">${esc(label(id))}${(state.posted || {})[id] ? ' (posted)' : ''}</option>`).join('');
+  $('#pickVideo').innerHTML = '<option value="">Next in line</option>' + queue.map(id => `<option value="${id}">${isV2(id) ? 'Vine Rush 2: ' : 'Vine Rush: '}${esc(label(id))}${(state.posted || {})[id] ? ' (posted)' : ''}</option>`).join('');
   renderSlots(); renderQueue();
 }
 function collect(){
@@ -2311,7 +2319,7 @@ async function renderDash(){
     .map(([b, sp]) => `<div><b>${esc(b)}</b><span>${sp}</span></div>`).join('');
   const byTime = []; for (const sl of u.slots){ let g = byTime.find(x => x.label === sl.label); if (!g) byTime.push(g = { label:sl.label, rows:[] }); g.rows.push(sl); }
   const line = sl => sl.why ? `<div class="uv skipped"><span class="uth"></span><span class="ut"><b>No post</b><small>${esc(sl.why)}</small></span></div>`
-    : `<div class="uv"><span class="uth"${sl.id ? ` data-poster="${esc(sl.id)}"` : ''}></span><span class="ut"><b>${sl.id ? esc(label(sl.id)) : 'Nothing left to post'}</b><small>${sl.id && planned.has(sl.id) ? 'Your captions' : sl.id ? 'AI writes the captions' : ''}</small></span><span class="lgs">${u.ready.length ? (sl.plats || []).map(k => `<span class="lg" title="${NAME[k]}">${LOGO[k] || NAME[k]}</span>`).join('') || '<small>no platforms</small>' : '<small>no platforms set up yet</small>'}</span></div>`;
+    : `<div class="uv"><span class="uth"${sl.id ? ` data-poster="${esc(sl.id)}"` : ''}></span><span class="ut"><b>${sl.id ? esc(label(sl.id)) : 'Nothing left to post'}</b><small>${gTagOf(sl.id)}${sl.id && planned.has(sl.id) ? 'Your captions' : sl.id ? 'AI writes the captions' : ''}</small></span><span class="lgs">${u.ready.length ? (sl.plats || []).map(k => `<span class="lg" title="${NAME[k]}">${LOGO[k] || NAME[k]}</span>`).join('') || '<small>no platforms</small>' : '<small>no platforms set up yet</small>'}</span></div>`;
   // "Fri 30/10 · 19:00" → a date block: Fri / 30 Oct / 19:00
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const dateBlock = lb => { const m = /^(\w+) (\d+)\/(\d+) · (.+)$/.exec(lb); return m ? `<span class="ud"><small>${m[1]}</small><b>${+m[2]} ${MON[+m[3] - 1]}</b><span>${m[4]}</span></span>` : `<span class="ud"><b>${esc(lb)}</b></span>`; };
@@ -2765,6 +2773,7 @@ function tapPreview(ph, id, ig){
 }
 // ---------- Outreach: review requests ----------
 const EMAIL_RE = /[A-Z0-9._%+'-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+let oGame = '1';
 let outreachCfg = null, outreachSha, unsubList = [], unsubSha, outreachLinks = [];
 function parseList(text){
   const out = [], seen = new Set(), bad = [];
@@ -2785,10 +2794,22 @@ function oCount(){
 }
 $('#oList').addEventListener('input', oCount);
 $('#oSubject').addEventListener('input', () => { const n = $('#oSubject').value.length; $('#oSubCount').textContent = n + ' characters' + (n > 60 ? ' (shorter subjects get opened more)' : ''); });
+// which game the email is about (user, 2026-12-31): decides the links, what the AI writes and the line at the foot
+const O_GAMES = { 1:'Monkey Vine Rush', 2:'Monkey Vine Rush 2', both:'Both games' };
+function renderOGames(){
+  $('#oGames').innerHTML = ['1', '2', 'both'].map(k => `<button type="button" class="ad-plat" role="radio" data-ogame="${k}" aria-checked="${oGame === k}"><span class="dot"></span><span>${O_GAMES[k]}${oGame === k ? '<small>selected</small>' : ''}</span></button>`).join('');
+  const s2 = (cfg || {}).stores2 || '', n = oGame === '1' ? '' : !s2 ? 'Monkey Vine Rush 2 is still marked “Not out yet” in your posting settings.' : s2 === 'google' ? 'Monkey Vine Rush 2 is only on Google Play so far.' : s2 === 'apple' ? 'Monkey Vine Rush 2 is only on the App Store so far.' : '';
+  $('#oGameNote').textContent = n; $('#oGameNote').hidden = !n;
+  document.querySelectorAll('[data-ogame]').forEach(b => b.onclick = () => { if (oGame === b.dataset.ogame) return; oGame = b.dataset.ogame; renderOGames(); renderLinks(); $('#oPreviewBox').hidden = true; document.querySelector('[data-ogame="' + oGame + '"]').focus();
+    if ($('#oBody').value.trim()) say($('#oAiStatus'), 'You changed the game: check the email below still fits, or suggest a new one.'); });
+}
 function renderLinks(){
   // the website, the App Store, posted YouTube videos, and any added here
-  const yt = []; for (const [vid, p] of Object.entries(state.posted || {})){ const y = p.youtube; if (y && y.url) yt.push({ label:'Watch: ' + label(vid), url:y.url }); if (y && y.video && y.video.url) yt.push({ label:'Watch: ' + label(vid) + ' (video)', url:y.video.url }); }
-  const base = [{ label:'Get the game (iPhone, iPad and Android)', url:'https://download.monkeyvinerush.com/?src=email', on:true }, { label:'Download on the App Store', url:'https://apps.apple.com/app/id6825472830', on:false }, { label:'Get it on Google Play', url:'https://play.google.com/store/apps/details?id=com.grimmittgames.monkeyvinerush', on:false }, { label:'Visit the website', url:'https://monkeyvinerush.com/', on:true }, ...yt.slice(0, 12), ...outreachLinks];
+  const yt = []; for (const [vid, p] of Object.entries(state.posted || {})){ if (oGame !== 'both' && isV2(vid) !== (oGame === '2')) continue; const y = p.youtube; if (y && y.url) yt.push({ label:'Watch: ' + label(vid), url:y.url }); if (y && y.video && y.video.url) yt.push({ label:'Watch: ' + label(vid) + ' (video)', url:y.video.url }); }
+  const one = [{ label:'Get Monkey Vine Rush (iPhone, iPad and Android)', url:'https://download.monkeyvinerush.com/?src=email', on:true }, { label:'Monkey Vine Rush on the App Store', url:'https://apps.apple.com/app/id6825472830', on:false }, { label:'Monkey Vine Rush on Google Play', url:'https://play.google.com/store/apps/details?id=com.grimmittgames.vinerush', on:false }, { label:'Monkey Vine Rush website', url:'https://monkeyvinerush.com/vine-rush/', on:false }];
+  // Monkey Vine Rush 2: its App Store link only once it's out there (the posting setting "Monkey Vine Rush 2 available on")
+  const s2 = (cfg || {}).stores2 || '', two = [{ label:'Monkey Vine Rush 2', url:'https://monkeyvinerush.com/2/?src=email', on:true }, { label:'Monkey Vine Rush 2 website', url:'https://monkeyvinerush.com/vine-rush-2/', on:false }, ...(['apple', 'both'].includes(s2) ? [{ label:'Monkey Vine Rush 2 on the App Store', url:'https://apps.apple.com/app/id6849065839', on:false }] : []), { label:'Monkey Vine Rush 2 on Google Play', url:'https://play.google.com/store/apps/details?id=com.grimmittgames.vinerush2', on:false }];
+  const base = [...(oGame === '2' ? two : oGame === 'both' ? [...two, ...one] : one), { label:'Both games', url:'https://monkeyvinerush.com/', on:false }, ...yt.slice(0, 12), ...outreachLinks];
   const was = new Map([...document.querySelectorAll('#oLinks input')].map(c => [c.dataset.url, c.checked]));
   $('#oLinks').innerHTML = base.map((l, i) => `<label><input type="checkbox" data-url="${esc(l.url)}" data-label="${esc(l.label)}"${(was.has(l.url) ? was.get(l.url) : l.on) ? ' checked' : ''}> ${esc(l.label)} <small>${esc(l.url)}</small></label>`).join('');
 }
@@ -2804,11 +2825,11 @@ async function loadOutreach(){
   oCampaigns.sort((a, b) => String(b.created).localeCompare(String(a.created)));
   $('#oCampaigns').innerHTML = oCampaigns.length ? oCampaigns.map(c => {
     const r = Object.values(c.results || {}), n = st => r.filter(x => x.status === st).length, waiting = c.recipients.length - n('sent') - n('failed') - n('unsubscribed');
-    return `<li><span class="n">✉</span><span class="t">${esc(c.subject)}<small>${new Date(c.created).toLocaleString()} · ${c.recipients.length} people · ${n('sent')} sent${n('failed') ? ' · <span class="prob">' + n('failed') + ' failed</span>' : ''}${n('unsubscribed') ? ' · ' + n('unsubscribed') + ' unsubscribed' : ''}${waiting > 0 ? ' · ' + waiting + ' waiting' : ''}</small></span><span class="b">${waiting > 0 || n('failed') ? `<button type="button" data-rest="${c.id}">Send the rest</button>` : ''}<button type="button" data-reuse="${c.id}" class="ghost">Reuse</button></span></li>`;
+    return `<li><span class="n">✉</span><span class="t">${esc(c.subject)}<small>${O_GAMES[c.game] || O_GAMES[1]} · ${new Date(c.created).toLocaleString()} · ${c.recipients.length} people · ${n('sent')} sent${n('failed') ? ' · <span class="prob">' + n('failed') + ' failed</span>' : ''}${n('unsubscribed') ? ' · ' + n('unsubscribed') + ' unsubscribed' : ''}${waiting > 0 ? ' · ' + waiting + ' waiting' : ''}</small></span><span class="b">${waiting > 0 || n('failed') ? `<button type="button" data-rest="${c.id}">Send the rest</button>` : ''}<button type="button" data-reuse="${c.id}" class="ghost">Reuse</button></span></li>`;
   }).join('') : '<li><span></span><span class="t">No requests sent yet.</span><span></span></li>';
   document.querySelectorAll('[data-rest]').forEach(b => b.onclick = () => runCampaign(b.dataset.rest, false));
-  document.querySelectorAll('[data-reuse]').forEach(b => b.onclick = () => { const c = oCampaigns.find(x => x.id === b.dataset.reuse); $('#oSubject').value = c.subject; $('#oBody').value = c.body; outreachLinks = (c.links || []).map(l => ({ ...l, on:true })); renderLinks(); window.scrollTo({ top:0, behavior:'smooth' }); });
-  renderLinks(); oCount();
+  document.querySelectorAll('[data-reuse]').forEach(b => b.onclick = () => { const c = oCampaigns.find(x => x.id === b.dataset.reuse); $('#oSubject').value = c.subject; $('#oBody').value = c.body; oGame = O_GAMES[c.game] ? String(c.game) : '1'; renderOGames(); outreachLinks = (c.links || []).map(l => ({ ...l, on:true })); renderLinks(); window.scrollTo({ top:0, behavior:'smooth' }); });
+  renderOGames(); renderLinks(); oCount();
 }
 let outreachMod = null;
 $('#oSuggest').onclick = async () => {
@@ -2820,8 +2841,8 @@ $('#oSuggest').onclick = async () => {
     const P = outreachMod, { default:Anthropic } = await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@0.133.0/+esm');
     const client = new Anthropic({ apiKey:aiKey, dangerouslyAllowBrowser:true });
     const res = await client.beta.messages.create({ model:P.MODEL, max_tokens:16000, output_config:{ effort:'low', format:{ type:'json_schema', schema:P.SCHEMA } },
-      betas:['server-side-fallback-2026-07-01'], fallbacks:'default', system:P.SYSTEM,
-      messages:[{ role:'user', content:P.userPrompt({ prompt:$('#oPrompt').value.trim(), links:pickedLinks() }) }] });
+      betas:['server-side-fallback-2026-07-01'], fallbacks:'default', system:P.systemFor(oGame),
+      messages:[{ role:'user', content:P.userPrompt({ available:oGame === '1' ? '' : { google:'Monkey Vine Rush 2 is on Google Play only so far: say it is coming to iPhone and iPad, not that it is there.', apple:'Monkey Vine Rush 2 is on the App Store only so far.', both:'' }[(cfg || {}).stores2 || ''] ?? 'Monkey Vine Rush 2 is not out everywhere yet: do not say which store it is on.', prompt:$('#oPrompt').value.trim(), links:pickedLinks() }) }] });
     if (res.stop_reason === 'refusal') throw new Error('the AI declined this one; try rewording your notes');
     const d = JSON.parse(res.content.filter(b => b.type === 'text').map(b => b.text).join(''));
     $('#oSubject').value = d.subject; $('#oBody').value = d.body; $('#oSubject').dispatchEvent(new Event('input'));
@@ -2835,7 +2856,7 @@ function emailPreviewHtml(person){
   return `<div class="oprev"><div class="meta"><b>From:</b> ${esc($('#oFromName').value)} &lt;${esc($('#oFromEmail').value)}&gt;<br><b>To:</b> ${esc(person ? person.email : $('#oTestEmail').value)}<br><b>Subject:</b> ${esc($('#oSubject').value.replace(/\{\{\s*name\s*\}\}/gi, name))}</div>`
     + body.split(/\n{2,}/).map(p => `<p style="margin:0 0 12px">${esc(p).replace(/\n/g, '<br>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#4f7a00">$1</a>')}</p>`).join('')
     + (links.length ? '<p>' + links.map(l => `<span style="display:inline-block;margin:0 8px 8px 0;padding:9px 14px;border-radius:10px;background:#c6f432;color:#11160a;font-weight:600">${esc(l.label)}</span>`).join('') + '</p>' : '')
-    + `<p style="margin-top:20px;padding-top:12px;border-top:1px solid #e3e5ea;font-size:12px;color:#6b7080">${esc($('#oFromName').value)}, Grimmitt Games Limited (registered in England and Wales, no. 17531910) · www.grimmittgames.com<br>You're receiving this because we thought Monkey Vine Rush might interest you. If you'd rather not hear from us again, just reply "unsubscribe".</p></div>`;
+    + `<p style="margin-top:20px;padding-top:12px;border-top:1px solid #e3e5ea;font-size:12px;color:#6b7080">${esc($('#oFromName').value)}, Grimmitt Games Limited (registered in England and Wales, no. 17531910) · www.grimmittgames.com<br>You're receiving this because we thought ${oGame === '2' ? 'Monkey Vine Rush 2' : oGame === 'both' ? 'our Monkey Vine Rush games' : 'Monkey Vine Rush'} might interest you. If you'd rather not hear from us again, just reply "unsubscribe".</p></div>`;
 }
 $('#oPreview').onclick = () => { const first = parseList($('#oList').value).people[0]; $('#oPreviewBox').innerHTML = '<h3>Preview' + (first ? ' for ' + esc(first.email) : '') + '</h3>' + emailPreviewHtml(first); $('#oPreviewBox').hidden = false; };
 async function saveCampaign(test){
@@ -2843,7 +2864,7 @@ async function saveCampaign(test){
   if (!subject || !body) throw new Error('Write a subject and an email first (or use Suggest).');
   if (!test && !people.length) throw new Error('Paste at least one email address.');
   const idc = 'c-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '-' + Math.random().toString(36).slice(2, 6);
-  const camp = { id:idc, created:new Date().toISOString(), subject, body, links:pickedLinks(), recipients:test ? [] : people, testEmail:$('#oTestEmail').value.trim() || OWNER,
+  const camp = { id:idc, created:new Date().toISOString(), game:oGame, subject, body, links:pickedLinks(), recipients:test ? [] : people, testEmail:$('#oTestEmail').value.trim() || OWNER,
     fromName:$('#oFromName').value.trim() || 'Jason Grimmitt', fromEmail:$('#oFromEmail').value.trim() || 'jason@grimmittgames.com', dailyLimit:+$('#oLimit').value || 95, results:{} };
   await writeFile('outreach/' + idc + '.json', camp, undefined, (test ? 'Outreach test: ' : 'Outreach: ') + subject);
   return idc;
@@ -3414,14 +3435,15 @@ function renderReviews(){
 // ---------- Ads page: create (AI suggests), list, pause, restart ----------
 const AD_PLATS = [['meta', 'Facebook & Instagram', 'meta'], ['tiktok', 'TikTok', 'tiktok'], ['asa', 'Apple Search Ads', 'apple'], ['google', 'Google & YouTube', 'google']];
 const AD_MIN = { meta:1, tiktok:20, asa:1, google:1 };
-let adPlats = new Set(), adLib = null, adMod = null, adBusy = false;
+const AD_GAMES = { 1:['Monkey Vine Rush', 'https://download.monkeyvinerush.com/'], 2:['Monkey Vine Rush 2', 'https://monkeyvinerush.com/2/'] };
+let adGame = '1', adPlats = new Set(), adLib = null, adMod = null, adBusy = false;
 async function adEnsureReport(){ if (!rpData){ try { rpData = (await readFile('reports/latest.json')).data; rpTrend = (await readFile('reports/trend.json')).data || []; } catch (e) {} } }
 const adConnected = k => rpData?.ads?.[k]?.status === 'ok';
 async function loadAds(){
   await adEnsureReport(); renderAdPlats();
   let list = []; try { list = (await readFile('ads/index.json')).data || []; } catch (e) {}
   const nm = { meta:'Facebook & Instagram', tiktok:'TikTok', asa:'Apple Search Ads', google:'Google & YouTube' }, lab = { live:'● Live', paused:'❚❚ Paused', error:'⚠ Failed', failed:'⚠ Failed' };
-  $('#adList').innerHTML = list.length ? list.map(a => `<li data-ad="${esc(a.id)}"><b>${esc(a.name)}</b> <span class="rp-st ${a.status === 'live' ? 'good' : a.status === 'paused' ? 'mid' : 'bad'}">${lab[a.status] || esc(a.status)}</span> <small class="hint">${new Date(a.at).toLocaleDateString('en-GB', { day:'numeric', month:'short' })}</small>
+  $('#adList').innerHTML = list.length ? list.map(a => `<li data-ad="${esc(a.id)}"><b>${esc(a.name)}</b> ${gTag(a.game || rpGameOfText(a.name))}<span class="rp-st ${a.status === 'live' ? 'good' : a.status === 'paused' ? 'mid' : 'bad'}">${lab[a.status] || esc(a.status)}</span> <small class="hint">${new Date(a.at).toLocaleDateString('en-GB', { day:'numeric', month:'short' })}</small>
       <p>${Object.entries(a.platforms || {}).map(([k, v]) => `${nm[k] || k}: ${v === 'live' ? 'live' : v === 'paused' ? 'paused' : 'failed'}`).join(' · ')}${(() => { const n = rpData?.summary?.campaignDownloads?.[a.id]; return n != null ? ` · <b>${n}</b> App Store download${n === 1 ? '' : 's'}` : ''; })()}</p>
       <div class="row ad-acts">${a.status === 'live' ? '<button type="button" class="sm" data-adact="pause">Pause</button>' : a.status === 'paused' ? '<button type="button" class="sm" data-adact="resume">Restart</button>' : ''}<button type="button" class="ghost sm" data-adact="details">Details</button></div><div class="ad-det" hidden></div></li>`).join('')
     : '<li class="rp-empty">No ads yet. Press “Create an ad” to make your first.</li>';
@@ -3431,6 +3453,15 @@ function renderAdPlats(){
   $('#adPlats').innerHTML = AD_PLATS.map(([k, n, rk]) => { const ok = adConnected(rk);
     return `<button type="button" class="ad-plat" role="radio" data-adplat="${k}" aria-checked="${adPlats.has(k)}"${ok ? '' : ' disabled title="Connect it under Settings → Credentials first"'}><span class="dot"></span><span>${n}${ok ? '' : '<small>not connected</small>'}${adPlats.has(k) ? '<small>selected</small>' : ''}</span></button>`; }).join('');
   document.querySelectorAll('[data-adplat]').forEach(b => b.onclick = () => { const k = b.dataset.adplat; adPlats = new Set([k]); renderAdPlats();   /* one platform per ad (user, 2026-11-12) */ adShowPlats(); adTotal(); });
+}
+// the game comes first (user, 2026-12-31): it decides the videos, the wording, the link and the App Store page
+function renderAdGames(){
+  $('#adGames').innerHTML = Object.entries(AD_GAMES).map(([k, [n]]) => `<button type="button" class="ad-plat" role="radio" data-adgame="${k}" aria-checked="${adGame === k}"><span class="dot"></span><span>${n}${adGame === k ? '<small>selected</small>' : ''}</span></button>`).join('');
+  const out = (cfg || {}).stores2 || '', note = adGame !== '2' ? '' : !out ? 'Monkey Vine Rush 2 is still marked “Not out yet” in your posting settings, so check people can download it before you pay for an ad.' : out === 'google' ? 'It’s only on Google Play so far, so choose Android where the platform lets you, and leave Apple Search Ads until it’s on the App Store.' : out === 'apple' ? 'It’s only on the App Store so far.' : '';
+  $('#adGameNote').textContent = note; $('#adGameNote').hidden = !note; $('#adLinkTo').textContent = AD_GAMES[adGame][1].replace(/^https:\/\/|\/$/g, '');
+  document.querySelectorAll('[data-adgame]').forEach(b => b.onclick = async () => { if (adGame === b.dataset.adgame) return; adGame = b.dataset.adgame; adLib = null; renderAdGames(); document.querySelector('[data-adgame="' + adGame + '"]').focus();
+    // a plan made for the other game doesn't fit this one
+    if (!$('#adFields').hidden){ $('#adFields').hidden = true; say($('#adAiStatus'), 'You changed the game, so start the ad again: suggest it with AI or fill it in yourself.'); } });
 }
 function adShowPlats(){
   document.querySelectorAll('[data-adp]').forEach(el => el.hidden = !el.dataset.adp.split(' ').some(k => adPlats.has(k)));
@@ -3445,10 +3476,13 @@ function adTotal(){
 }
 async function adLibrary(){
   if (adLib) return adLib;
+  if (adGame === '2'){ let gone = []; try { gone = (await readFile('media/deleted.json')).data || []; } catch (e) {}
+    if (!Object.keys(v2s).length){ try { v2s = (await readFile('media/v2/index.json')).data; } catch (e) {} }
+    return adLib = Object.keys(v2s).filter(id => !gone.includes(id)).map(id => ({ id, title:label(id), seconds:v2s[id].s || undefined })); }
   let ids = vFiles && vFiles.length ? vFiles : []; if (!ids.length){ try { ids = ((await gh('/contents/media')) || []).filter(f => /\.(mp4|mov)$/i.test(f.name)).map(f => f.name.replace(/\.(mp4|mov)$/i, '')); } catch (e) {} }
   if (!Object.keys(durations || {}).length){ try { durations = (await readFile('media/durations.json')).data; } catch (e) {} }
   let gone = []; try { gone = (await readFile('media/deleted.json')).data || []; } catch (e) {}
-  return adLib = ids.filter(id => !gone.includes(id)).map(id => ({ id, title:label(id), seconds:lenOf(id) || undefined }));
+  return adLib = ids.filter(id => !isV2(id) && !gone.includes(id)).map(id => ({ id, title:label(id), seconds:lenOf(id) || undefined }));
 }
 async function adFillVideos(sel){
   const lib = await adLibrary();
@@ -3460,11 +3494,11 @@ function adPoster(){ const id = $('#adVideo').value, img = $('#adPoster'); img.r
 $('#adVideo').onchange = () => { $('#adVideoWhy').textContent = ''; adPoster(); };
 $('#adEnd').oninput = adTotal;
 $('#adMText').oninput = () => $('#adMTextN').textContent = $('#adMText').value.length + ' / 125';
-$('#adNewBtn').onclick = async () => { $('#bstForm').hidden = true; $('#adForm').hidden = false; await adEnsureReport();
+$('#adNewBtn').onclick = async () => { $('#bstForm').hidden = true; $('#adForm').hidden = false; renderAdGames(); await adEnsureReport();
   { const con = AD_PLATS.filter(([, , rk]) => adConnected(rk)).map(([k]) => k); adPlats = new Set(con.length === 1 ? con : []); }   // one platform per ad, chosen on purpose (user, 2026-11-12): only preselected when it's the only one connected
   renderAdPlats(); adShowPlats(); $('#adBrief').focus(); };
 $('#adCancel').onclick = () => { $('#adForm').hidden = true; $('#adFields').hidden = true; };
-$('#adBlank').onclick = async () => { if (!adPlats.size){ say($('#adAiStatus'), 'Choose the platform for this ad first.', true); return; } await adFillVideos(); $('#adFields').hidden = false; adShowPlats(); adTotal(); };
+$('#adBlank').onclick = async () => { if (!adPlats.size){ say($('#adAiStatus'), 'Choose the platform for this ad first.', true); return; } say($('#adAiStatus'), ''); await adFillVideos(); $('#adFields').hidden = false; adShowPlats(); adTotal(); };
 $('#adSuggest').onclick = async () => {
   const st = $('#adAiStatus');
   if (!adPlats.size){ say(st, 'Choose the platform for this ad first.', true); return; }
@@ -3473,14 +3507,14 @@ $('#adSuggest').onclick = async () => {
   try {
     if (!adMod){ const res = await fetch(API + '/contents/src/ad-prompt.js', { headers:{ ...auth(), Accept:'application/vnd.github.raw' } }); if (!res.ok) throw new Error('could not load the ad AI (' + res.status + ')'); adMod = await import(URL.createObjectURL(new Blob([await res.text()], { type:'text/javascript' }))); }
     const lib = await adLibrary(), R = rpData || {};
-    const vids = rpData ? allVideos('1').filter(v => v.views != null).sort((a, b) => b.views - a.views).slice(0, 25).map(v => ({ platform:v.k, title:v.title, kind:v.kindName, views:v.views, likes:v.likes, watchedPercent:v.avgPercent, library:v.lib })) : [];
+    const vids = rpData ? allVideos(adGame).filter(v => v.views != null).sort((a, b) => b.views - a.views).slice(0, 25).map(v => ({ platform:v.k, title:v.title, kind:v.kindName, views:v.views, likes:v.likes, watchedPercent:v.avgPercent, library:v.lib })) : [];
     const report = { followers:R.summary?.followers, topVideos:vids, aiOverview:R.insights ? { headline:R.insights.headline, wins:R.insights.wins } : null,
       appStoreDownloadsByCampaign:R.summary?.campaignDownloads, pastAds:['meta', 'apple', 'tiktok', 'google'].flatMap(k => (R.ads?.[k]?.campaigns || []).map(c => ({ platform:k, ...c }))).slice(0, 15) };
     const plats = AD_PLATS.filter(([k]) => adPlats.has(k)).map(([k, n]) => n);
     const { default:Anthropic } = await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@0.133.0/+esm');
     const client = new Anthropic({ apiKey:aiKey, dangerouslyAllowBrowser:true });
     const r = await client.beta.messages.create({ model:adMod.MODEL, max_tokens:16000, output_config:{ effort:'medium', format:{ type:'json_schema', schema:adMod.SCHEMA } },
-      betas:['server-side-fallback-2026-07-01'], fallbacks:'default', system:adMod.SYSTEM, messages:[{ role:'user', content:adMod.userPrompt({ brief:$('#adBrief').value.trim(), platforms:plats, library:lib, report }) }] });
+      betas:['server-side-fallback-2026-07-01'], fallbacks:'default', system:adMod.systemFor(adGame), messages:[{ role:'user', content:adMod.userPrompt({ game:adGame, brief:$('#adBrief').value.trim(), platforms:plats, library:lib, report }) }] });
     if (r.stop_reason === 'refusal') throw new Error('the AI declined; try rewording the brief');
     const d = JSON.parse(r.content.filter(b => b.type === 'text').map(b => b.text).join(''));
     await adFillVideos(d.video?.id);
@@ -3505,7 +3539,9 @@ $('#adCreate').onclick = async () => {
   const plats = AD_PLATS.filter(([k]) => adPlats.has(k)).map(([k]) => k);
   const budget = {}; for (const i of document.querySelectorAll('#adBudgets input')) budget[i.dataset.k] = +i.value || 0;
   const countries = $('#adCountries').value.toUpperCase().split(/[^A-Z]+/).filter(c => c.length === 2);
-  const r = { name:$('#adName').value.trim(), platforms:plats, video:$('#adVideo').value, url:'https://download.monkeyvinerush.com/', endDate:$('#adEnd').value || null,
+  // the game's name goes in the campaign's, so every report can tell the two games' ads apart
+  const nm0 = $('#adName').value.trim(), nm2 = adGame === '2' && nm0 && !/vine\s*rush\s*2/i.test(nm0) ? nm0.slice(0, 58) + ' – Monkey Vine Rush 2' : nm0;
+  const r = { game:adGame, name:nm2, platforms:plats, video:$('#adVideo').value, url:AD_GAMES[adGame][1], endDate:$('#adEnd').value || null,
     audience:{ countries, gender:adRadio('adGender') || 'all', ageMin:+$('#adAgeMin').value || 18, ageMax:+$('#adAgeMax').value || 65, interests:$('#adInterests').value.split(',').map(x => x.trim()).filter(Boolean) }, budget,
     meta:{ primaryText:$('#adMText').value.trim(), headline:$('#adMHead').value.trim(), description:$('#adMDesc').value.trim(), cta:$('#adMCta').value, goal:adRadio('adMGoal') || 'traffic',
       advantage:$('#adMAdv').checked, placements:adRadio('adMPlace') === 'manual' ? [...document.querySelectorAll('#adMPlaces input:checked')].map(i => i.value) : null },
@@ -3520,7 +3556,7 @@ $('#adCreate').onclick = async () => {
     : plats.includes('google') && !(r.google.headlines.length && r.google.descriptions.length) ? 'Add Google headlines and descriptions.' : plats.includes('asa') && !r.asa.keywords.length ? 'Add some Apple Search Ads keywords.' : '';
   if (bad){ say(st, bad, true); return; }
   const day = plats.reduce((a, p) => a + budget[p], 0);
-  if (!confirm(`This ad goes live straight away and starts spending up to ${rpMoney(day, 'GBP')} a day${r.endDate ? ' until ' + new Date(r.endDate + 'T12:00:00').toLocaleDateString('en-GB', { day:'numeric', month:'long' }) : ' until you pause it'} on ${AD_PLATS.filter(([k]) => adPlats.has(k)).map(([, n]) => n).join(', ')}. Each platform reviews it first, usually within a day.\n\nGo ahead?`)) return;
+  if (!confirm(`This ad for ${AD_GAMES[adGame][0]} goes live straight away and starts spending up to ${rpMoney(day, 'GBP')} a day${r.endDate ? ' until ' + new Date(r.endDate + 'T12:00:00').toLocaleDateString('en-GB', { day:'numeric', month:'long' }) : ' until you pause it'} on ${AD_PLATS.filter(([k]) => adPlats.has(k)).map(([, n]) => n).join(', ')}. Each platform reviews it first, usually within a day.\n\nGo ahead?`)) return;
   adBusy = true; $('#adCreate').disabled = true;
   const id = 'ad-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '-' + Math.random().toString(36).slice(2, 6);
   try {
@@ -3555,7 +3591,7 @@ function bstRender(){
   document.querySelectorAll('[data-bplat]').forEach(b => b.onclick = () => { if (bstPlat !== b.dataset.bplat){ bstPlat = b.dataset.bplat; bstPost = null; $('#bstGoals').innerHTML = ''; } bstRender(); });
   $('#bstBody').hidden = !bstPlat; if (!bstPlat) return;
   const posts = (rpData?.[bstPlat]?.videos || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  $('#bstPosts').innerHTML = posts.length ? posts.map(p => `<button type="button" class="bst-post" role="radio" data-bpost="${esc(p.id)}" aria-checked="${bstPost?.id === p.id}"><b>${esc((p.title || 'Untitled').slice(0, 90))}</b><small>${p.at ? new Date(p.at).toLocaleDateString('en-GB', { day:'numeric', month:'short' }) : ''}${p.views != null ? ' · ' + rpN(p.views) + ' views' : ''}${p.likes != null ? ' · ' + rpN(p.likes) + ' likes' : ''}</small>${p.url ? ` <a href="${esc(p.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">open</a>` : ''}</button>`).join('')
+  $('#bstPosts').innerHTML = posts.length ? posts.map(p => `<button type="button" class="bst-post" role="radio" data-bpost="${esc(p.id)}" aria-checked="${bstPost?.id === p.id}"><b>${esc((p.title || 'Untitled').slice(0, 90))}</b><small>${gTag(rpGameOfVid(p))}${p.at ? new Date(p.at).toLocaleDateString('en-GB', { day:'numeric', month:'short' }) : ''}${p.views != null ? ' · ' + rpN(p.views) + ' views' : ''}${p.likes != null ? ' · ' + rpN(p.likes) + ' likes' : ''}</small>${p.url ? ` <a href="${esc(p.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">open</a>` : ''}</button>`).join('')
     : '<p class="hint">No posts found yet. The list comes from Reports: press Refresh on the Reports page after posting.</p>';
   document.querySelectorAll('[data-bpost]').forEach(b => b.onclick = () => { bstPost = posts.find(p => String(p.id) === b.dataset.bpost); bstRender(); });
   const goals = BST_GOALS[bstPlat], cur = adRadio('bstGoal');
@@ -3587,7 +3623,7 @@ $('#bstGo').onclick = async () => {
   bstBusy = true; $('#bstGo').disabled = true;
   const id = 'boost-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '-' + Math.random().toString(36).slice(2, 6);
   const r = { kind:'boost', name:`Boost ${pName}: ${(bstPost.title || bstPost.id).slice(0, 50)}`, platform:bstPlat, post:{ id:String(bstPost.id), url:bstPost.url || '', title:bstPost.title || '' }, goal, daily, days,
-    url:'https://download.monkeyvinerush.com/', placements:places,
+    game:String(rpGameOfVid(bstPost)), url:AD_GAMES[String(rpGameOfVid(bstPost))][1], placements:places,
     audience:{ mode:custom ? 'custom' : 'auto', countries, ...(custom ? { ageMin:+$('#bstAgeMin').value || 18, ageMax:+$('#bstAgeMax').value || 65, gender:adRadio('bstGender') || 'all', interests:$('#bstInterests').value.split(',').map(x => x.trim()).filter(Boolean) } : {}) } };
   try {
     say(st, 'Saving…');
