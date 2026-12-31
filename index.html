@@ -30,7 +30,8 @@ textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radiu
 .dashhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .rp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.rp-head h2{margin:0}
 .rp-seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:2px}.rp-seg button{border:0;background:none;padding:5px 12px;border-radius:8px;color:var(--muted);font-weight:600}.rp-seg button[aria-pressed="true"]{background:var(--chip);color:var(--fg)}
-.rp-when{color:var(--muted);font-size:.85rem;margin-left:auto}
+.rp-tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:0 8px;font-size:.74rem;font-weight:600;color:var(--muted);white-space:nowrap}.rp-gname{margin:0 0 6px;font-weight:600}@media (max-width:760px){.rp-vs{font-size:.84rem;min-width:0!important;width:100%}.rp-vs th,.rp-vs td{padding-left:4px!important;padding-right:4px!important}.rp-vs .n{white-space:nowrap}}
+.rp-upd{display:flex;align-items:center;gap:10px;margin-left:auto}.rp-when{color:var(--muted);font-size:.85rem}
 .subtabs.rp-tabs{display:flex;flex-wrap:nowrap;gap:2px;margin:12px 0 18px;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%}
 .subtabs.rp-tabs::-webkit-scrollbar{display:none}
 .subtabs.rp-tabs button{flex:none;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;margin:0 0 -1px;padding:10px 14px 9px;color:var(--muted);font-weight:600;box-shadow:none;white-space:nowrap}
@@ -103,7 +104,7 @@ textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radiu
 .rp-reviews,.rp-conn{list-style:none;margin:0;padding:0}.rp-reviews li,.rp-conn li{padding:10px 0;border-bottom:1px solid var(--line)}.rp-reviews p,.rp-conn p{margin:4px 0 0;color:var(--muted);font-size:.88rem}
 .rp-stars{color:#fab219;letter-spacing:1px}.rp-stars span{color:#3a4152}.rp-rh small{color:var(--muted)}
 .rp-st{font-size:.78rem;font-weight:600;white-space:nowrap}.rp-st.good{color:#0ca30c}.rp-st.mid{color:var(--muted)}.rp-st.bad{color:#ec835a}.rp-empty{color:var(--muted);padding:14px 0;margin:0}
-@media (max-width:760px){.rp-grid2,.rp-ai-cols{grid-template-columns:1fr}.rp-when{margin-left:0;width:100%}.rp-table .rp-pn{display:none}.rp-kpis,.rp-k3{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-filters{margin-left:0}}
+@media (max-width:760px){.rp-grid2,.rp-ai-cols{grid-template-columns:1fr}.rp-upd{margin-left:0;width:100%;justify-content:space-between}.rp-table .rp-pn{display:none}.rp-kpis,.rp-k3{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-filters{margin-left:0}}
 .rp-more{margin-top:8px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin:0 0 12px}
 .stats div{background:var(--chip);border-radius:12px;padding:10px 12px}.stats b{display:block;font-size:1.15rem;line-height:1.3}.stats span{color:var(--muted);font-size:.8rem}
@@ -531,9 +532,9 @@ body.one-off .slot .grp:has(.sgame) { display:none; }
   <section id="reports" data-tab="reports" class="rp">
     <div class="rp-head">
       <h2>Reporting</h2>
+      <div class="rp-seg rp-gm" role="group" aria-label="Which game"><button type="button" data-rpgame="both">Both games</button><button type="button" data-rpgame="1">Vine Rush</button><button type="button" data-rpgame="2">Vine Rush 2</button></div>
       <div class="rp-seg" role="group" aria-label="Period"><button type="button" data-per="ty" title="6 April to yesterday">Tax year</button><button type="button" data-per="30">30 days</button><button type="button" data-per="7">7 days</button></div>
-      <span class="rp-when" id="rpWhen"></span>
-      <button type="button" id="rpRefresh">Refresh now</button>
+      <div class="rp-upd"><span class="rp-when" id="rpWhen"></span><button type="button" id="rpRefresh">Refresh now</button></div>
     </div>
     <p id="rpStatus" class="status" role="status"></p>
     <div class="subtabs rp-tabs" role="tablist" aria-label="Report sections">
@@ -542,12 +543,13 @@ body.one-off .slot .grp:has(.sgame) { display:none; }
 
     <div class="rp-panel" data-rp="overview">
       <div class="rp-kpis" id="rpKpis"></div>
+      <div class="rp-card" id="rpVsCard" hidden><div class="rp-ch"><h3>Game by game</h3><span class="hint" id="rpVsHint"></span></div><div class="rp-tablewrap"><table class="rp-table rp-vs" id="rpVs"></table></div></div>
       <div class="rp-grid2">
         <div class="rp-card"><div class="rp-ch"><h3>Downloads per day</h3><span class="hint" id="rpDlHint"></span></div><div id="rpDl"></div></div>
         <div class="rp-card"><div class="rp-ch"><h3>Money in per day</h3><span class="hint">coin sales and AdMob</span></div><div id="rpMoney"></div></div>
       </div>
       <div class="rp-grid2">
-        <div class="rp-card"><div class="rp-ch"><h3>Followers</h3><span class="hint">one reading a day</span></div><div id="rpFol0"></div></div>
+        <div class="rp-card"><div class="rp-ch"><h3>Followers</h3><span class="hint">the accounts are shared by both games</span></div><div id="rpFol0"></div></div>
         <div class="rp-card"><div class="rp-ch"><h3>Views by platform</h3><span class="hint">recent videos</span></div><div id="rpViews"></div></div>
       </div>
       <p class="rp-tease" id="rpTease"></p>
@@ -568,7 +570,7 @@ body.one-off .slot .grp:has(.sgame) { display:none; }
     </div>
 
     <div class="rp-panel" data-rp="players" hidden>
-      <div class="pl-top"><p class="hint" id="plNote"></p><div class="rp-seg" role="group" aria-label="Which game"><button type="button" data-plgame="1">Vine Rush</button><button type="button" data-plgame="2">Vine Rush 2</button></div><div class="rp-seg" role="group" aria-label="Which players"><button type="button" data-plsrc="store">App stores</button><button type="button" data-plsrc="test">TestFlight</button></div></div>
+      <div class="pl-top"><p class="hint" id="plNote"></p><div class="rp-seg" role="group" aria-label="Which players"><button type="button" data-plsrc="store">App stores</button><button type="button" data-plsrc="test">TestFlight</button></div></div>
       <div id="plEmpty" class="rp-card" hidden></div>
       <div id="plBody">
       <div class="rp-kpis" id="plKpis"></div>
@@ -577,7 +579,7 @@ body.one-off .slot .grp:has(.sgame) { display:none; }
         <div class="rp-card"><div class="rp-ch"><h3>Do new players come back?</h3><span class="hint">on that exact day after their first</span></div><div id="plBack"></div></div>
         <div class="rp-card"><div class="rp-ch"><h3>What they play</h3><span class="hint">runs started</span></div><div id="plModes"></div></div>
       </div>
-      <div class="rp-card"><div class="rp-ch"><h3>Levels where players get stuck</h3><span class="hint">lowest share of tries won first</span></div><div class="rp-tablewrap"><table class="rp-table" id="plHard"></table></div></div>
+      <div class="rp-card" id="plHardCard"><div class="rp-ch"><h3>Levels where players get stuck</h3><span class="hint">lowest share of tries won first</span></div><div class="rp-tablewrap"><table class="rp-table" id="plHard"></table></div></div>
       <div class="rp-grid2">
         <div class="rp-card"><div class="rp-ch"><h3>What ends a run</h3></div><div id="plCrash"></div></div>
         <div class="rp-card"><div class="rp-ch"><h3>Worlds played</h3><span class="hint">levels started</span></div><div id="plWorlds"></div></div>
@@ -596,7 +598,7 @@ body.one-off .slot .grp:has(.sgame) { display:none; }
         <div class="rp-card"><div class="rp-ch"><h3>What works</h3><span class="hint">average views per video, by kind</span></div><div id="rpKinds"></div></div>
         <div class="rp-card"><div class="rp-ch"><h3>Best time to post</h3><span class="hint">average views by the UK day and time a video went out</span></div><div id="rpHeat"></div></div>
       </div>
-      <div class="rp-card"><div class="rp-ch"><h3>Followers over time</h3><span class="hint">one reading a day</span></div><div id="rpFol"></div></div>
+      <div class="rp-card"><div class="rp-ch"><h3>Followers over time</h3><span class="hint">the accounts are shared by both games</span></div><div id="rpFol"></div></div>
       <div class="rp-card"><div class="rp-ch"><h3>Videos</h3>
         <div class="rp-filters"><div class="rp-chips" id="rpVidPlat"></div><label class="rp-sort">Sort <select id="rpVidSort"><option value="views">Most views</option><option value="watched">Most watched</option><option value="likes">Most likes</option><option value="new">Newest</option></select></label></div></div>
         <div class="rp-tablewrap"><table class="rp-table" id="rpVideos"></table></div></div>
@@ -2327,7 +2329,7 @@ async function renderDash(){
 async function renderDashStats(){
   if (!rpData){ try { rpData = (await readFile('reports/latest.json')).data; rpTrend = (await readFile('reports/trend.json')).data || []; } catch (e) {} }
   if (!rpData){ $('#dkKpis').innerHTML = ''; $('#dkFol').innerHTML = $('#dkViews').innerHTML = '<p class="rp-empty">Shows after the first report (Reporting → Refresh now).</p>'; return; }
-  const keep = rpPer; rpPer = 30; const F = figures(), R = F.R; rpPer = keep;
+  const keep = rpPer; rpPer = 30; const F = figures('both'), R = F.R; rpPer = keep;
   const m = {}; for (const d of [...(R.apple?.sales?.days || []).slice(-30), ...rpLastDays(F.gsDays, 30)]) for (const [c, v] of Object.entries(d.proceeds || {})) m[c] = (m[c] || 0) + v;
   if (F.amOk) m.GBP = (m.GBP || 0) + F.am.sum;
   const ar = R.summary?.ratings?.apple, gr = R.summary?.ratings?.google;
@@ -3124,6 +3126,14 @@ const rpPct = v => v == null || !isFinite(v) ? '–' : (v >= 10 ? v.toFixed(0) :
 let rpData = null, rpTrend = [], rpTab = 'overview', rpPer = 'ty', rpVidPlat = 'all', rpRevStore = 'all', rpVidMax = 15;
 try { const p = localStorage.getItem('rpPer2'); rpPer = p === '7' || p === '30' ? +p : 'ty'; rpTab = localStorage.getItem('rpTab') || 'overview'; } catch (e) {}
 if (rpPer !== 7 && rpPer !== 30) rpPer = 'ty';
+// which game every report page is about (user, 2026-12-31): 'both' together, '1' Monkey Vine Rush or '2' Monkey Vine Rush 2
+let rpGame = 'both'; try { const g = localStorage.getItem('rpGame'); if (g === '1' || g === '2') rpGame = g; } catch (e) {}
+const RP_GAME = { 1:'Vine Rush', 2:'Vine Rush 2' }, rpGameOfText = t => /vine\s*rush\s*(2|ii)\b|\bmvr ?2\b/i.test(String(t || '')) ? 2 : 1;
+const rpGameOfVid = v => v.game || (v.lib ? (isV2(v.lib) ? 2 : 1) : rpGameOfText(v.title));
+const rpTag = g => rpGame === 'both' ? ` <span class="rp-tag">${RP_GAME[g] || 'Both games'}</span>` : '';
+// the report as the chosen game sees it (the stores, AdMob, ads and totals are swapped for that game's own)
+function rpView(g = rpGame){ const G = g !== 'both' && rpData?.games?.[g]; return G ? { ...rpData, apple:G.apple, google:G.google, admob:G.admob, ads:G.ads, summary:G.summary } : rpData; }
+const rpSnapViews = (s, g = rpGame) => !s ? null : g === 'both' ? sumObj(s.views) : s.viewsGame ? sumObj(s.viewsGame[g]) : null;
 // the period (user, 2026-11-10: by default the UK tax year, 6 April to 5 April): 'ty' is this tax year so far, up to yesterday
 const rpTaxStart = () => { const n = new Date(), y = n.getMonth() > 3 || (n.getMonth() === 3 && n.getDate() >= 6) ? n.getFullYear() : n.getFullYear() - 1; return new Date(y, 3, 6, 12); };
 const rpDays = () => rpPer === 'ty' ? Math.max(1, Math.round((new Date().setHours(12, 0, 0, 0) - rpTaxStart())/864e5)) : rpPer;
@@ -3147,6 +3157,7 @@ $('#rpRefresh').onclick = async () => {
   b.disabled = false;
 };
 document.querySelectorAll('[data-per]').forEach(b => b.onclick = () => { rpPer = b.dataset.per === 'ty' ? 'ty' : +b.dataset.per; try { localStorage.setItem('rpPer2', String(rpPer)); } catch (e) {} if (rpData) renderReports(); });
+document.querySelectorAll('[data-rpgame]').forEach(b => b.onclick = () => { rpGame = b.dataset.rpgame; rpVidMax = 15; try { localStorage.setItem('rpGame', rpGame); } catch (e) {} if (rpData) renderReports(); });
 document.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { rpTab = b.dataset.rt; try { localStorage.setItem('rpTab', rpTab); } catch (e) {} showRpTab(); });
 $('#dkKpis').onclick = () => showTab('reports');
 $('#rpVidSort').onchange = () => { rpVidMax = 15; if (rpData) rpRenderVideos(); };
@@ -3185,6 +3196,7 @@ function renderReports(){
   const R = rpData;
   $('#rpWhen').textContent = 'Updated ' + new Date(R.at).toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
   document.querySelectorAll('[data-per]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.per === String(rpPer))));
+  document.querySelectorAll('[data-rpgame]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rpgame === rpGame)));
   showRpTab();
   renderConnections();
 }
@@ -3195,8 +3207,8 @@ function renderTab(t){
 
 // ---------- shared figures ----------
 function rpLastDays(days, n){ if (!days || !days.length) return []; const from = new Date(Date.now() - n*864e5).toISOString().slice(0, 10); return days.filter(d => d.date > from); }
-function figures(){
-  const R = rpData, n = rpDays(), aOk = R.apple?.sales?.status === 'ok', gOk = R.google?.installs?.status === 'ok';
+function figures(game = rpGame){
+  const R = rpView(game), n = rpDays(), aOk = R.apple?.sales?.status === 'ok', gOk = R.google?.installs?.status === 'ok';
   const a = window2(daysOf(R.apple?.sales?.days, 'downloads'), n), g = window2(daysOf(R.google?.installs?.days, 'installs'), n);
   const dl = (aOk ? a.sum : 0) + (gOk ? g.sum : 0), dlPrev = (aOk && a.prevSum == null) || (gOk && g.prevSum == null) ? null : (aOk ? a.prevSum : 0) + (gOk ? g.prevSum : 0);
   const eng = R.apple?.analytics?.engagement || [], evs = (rows, re) => rows.reduce((s, d) => s + Object.entries(d).filter(([k]) => re.test(k)).reduce((x, [, v]) => x + (+v || 0), 0), 0);
@@ -3208,11 +3220,13 @@ function figures(){
   const amOk = R.admob?.status === 'ok', am = window2(daysOf(R.admob?.days, 'earnings'), n);
   const gsOk = R.google?.sales?.status === 'ok', gsDays = R.google?.sales?.days || [];
   const sNow = rpTrend[rpTrend.length - 1], sAgo = snapAgo(n), s2Ago = snapAgo(2*n);
+  const vn = rpSnapViews(sNow, game), va = rpSnapViews(sAgo, game), v2 = rpSnapViews(s2Ago, game);
   return { R, n, per:rpPerLabel(), aOk, gOk, a, g, dl, dlPrev, dlAny:aOk || gOk,
     impressions:ec.length ? evs(ec, /impression/i) : null, pageViews:ec.length ? evs(ec, /page view/i) : null, pageViewsPrev:ep.length ? evs(ep, /page view/i) : null,
     amOk, am, gsOk, gsDays, adLive, adCur, adDays, spend:sp.sum, spendPrev:sp.prevSum, adInstalls:ai.sum, adInstallsPrev:ai.prevSum,
     fol:sumObj(sNow?.followers || R.summary?.followers), folAgo:sAgo ? sumObj(sAgo.followers) : null,
-    viewsGained:sNow && sAgo ? sumObj(sNow.views) - sumObj(sAgo.views) : null, viewsGainedPrev:sAgo && s2Ago ? sumObj(sAgo.views) - sumObj(s2Ago.views) : null,
+    viewsGained:vn != null && va != null && vn >= va ? vn - va : null, viewsGainedPrev:va != null && v2 != null && va >= v2 ? va - v2 : null,   // the count covers recent videos only: as old ones drop out it can fall, which is not a loss of views
+   
     viewsTotal:sumObj(R.summary?.views) };
 }
 
@@ -3230,8 +3244,8 @@ function renderOverview(){
   $('#rpKpis').innerHTML = [
     kpi('Downloads', F.dlAny ? rpN(F.dl) : '–', F.dlAny ? delta(F.dl, F.dlPrev) : '', dlSpark, F.dlAny ? per : 'stores not connected'),
     kpi('Store page → download', conv != null ? rpPct(conv) : '–', conv != null ? delta(conv, convPrev) : '', '', conv != null ? 'App Store, ' + per : 'needs App Store analytics'),
-    kpi('Video views gained', F.viewsGained != null ? rpN(F.viewsGained) : rpN(F.viewsTotal), F.viewsGained != null ? delta(F.viewsGained, F.viewsGainedPrev) : '', '', F.viewsGained != null ? per : 'total on recent videos'),
-    kpi('Followers', rpN(F.fol), F.folAgo != null ? delta(F.fol, F.folAgo) : '', folSpark, 'all accounts'),
+    kpi(F.viewsGained != null ? 'Video views gained' : 'Video views', F.viewsGained != null ? rpN(F.viewsGained) : rpN(F.viewsTotal), F.viewsGained != null ? delta(F.viewsGained, F.viewsGainedPrev) : '', '', F.viewsGained != null ? per : 'total on recent videos'),
+    kpi('Followers', rpN(F.fol), F.folAgo != null ? delta(F.fol, F.folAgo) : '', folSpark, 'accounts shared by both games'),
     kpi('Ad spend', F.adLive.length ? rpMoney(F.spend, cur) : '–', F.adLive.length ? delta(F.spend, F.spendPrev, 'neutral') : '', '', F.adLive.length ? per : 'no ad account connected'),
     kpi('Cost per install', cpi != null ? rpMoney(cpi, cur) : '–', cpi != null ? delta(cpi, cpiPrev, true) : '', '', 'from ads'),
     (() => { const m = {}; for (const d of [...(R.apple?.sales?.days || []).slice(-F.n), ...rpLastDays(F.gsDays, F.n)]) for (const [c, v] of Object.entries(d.proceeds || {})) m[c] = (m[c] || 0) + v;
@@ -3240,6 +3254,7 @@ function renderOverview(){
     kpi('Rating', ar?.count ? ar.average.toFixed(1) + '★' : gr ? (+gr.total).toFixed(1) + '★' : '–', '', '', ar?.count ? `App Store · ${rpN(ar.count)} ratings` + (gr ? ` · Play ${(+gr.total).toFixed(1)}★` : '') : 'no ratings yet'),
   ].join('');
   dlBars($('#rpDl'));
+  rpVersus();
   $('#rpDlHint').textContent = F.dlAny ? F.per : '';
   { const dates = F.am.cur.length ? F.am.cur.map(x => x.date) : [...new Set([...(R.apple?.sales?.days || []).slice(-F.n), ...rpLastDays(F.gsDays, F.n)].map(d => d.date))].sort();
     const coin = d => (R.apple?.sales?.days || []).find(x => x.date === d)?.proceeds?.GBP || 0;
@@ -3250,12 +3265,22 @@ function renderOverview(){
   rpHBars($('#rpViews'), SOC.map(k => ({ label:RP_NAME[k], value:R.summary?.views?.[k], color:RP_COL[k], sub:R.summary?.followers?.[k] != null ? rpN(R.summary.followers[k]) + (k === 'youtube' ? ' subs' : ' followers') : '' })).filter(r => r.value != null).sort((a, b) => b.value - a.value), rpN, 'Appears once the social accounts are connected.');
 }
 function renderSuggest(){
-  const R = rpData, I = R.insights;
+  const R = rpData, I = R.insights, mine = L => (L || []).filter(x => rpGame === 'both' || !x.game || x.game === 'both' || x.game === rpGame);
   $('#rpAi').innerHTML = I ? `<div class="rp-ai-top"><span class="rp-ai-badge">AI overview</span><small>written ${new Date(I.at).toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })} from that day's figures</small></div>
-    <p class="rp-ai-head">${esc(I.headline)}</p><p class="rp-ai-sum">${esc(I.summary)}</p>
+    ${rpGame !== 'both' && I['game' + rpGame] ? `<p class="rp-ai-head">${rpGame === '1' ? 'Monkey Vine Rush' : 'Monkey Vine Rush 2'}</p><p class="rp-ai-sum">${esc(I['game' + rpGame])}</p>` : `<p class="rp-ai-head">${esc(I.headline)}</p><p class="rp-ai-sum">${esc(I.summary)}</p>${I.game1 ? `<p class="rp-ai-sum"><b>Vine Rush:</b> ${esc(I.game1)}</p><p class="rp-ai-sum"><b>Vine Rush 2:</b> ${esc(I.game2)}</p>` : ''}`}
     <div class="rp-ai-cols">${(open => [['wins', '✓ Working well', 'good'], ['watch', '⚠ Worth a look', 'warn'], ['schedule', '🕑 Schedule', 'plan'], ['ideas', '🎬 Videos to make', 'idea']].map(([k, t, c]) =>
-      `<details class="rp-ai-col rp-ai-${c}"${open ? ' open' : ''}><summary><h4>${t} <small>${(I[k] || []).length}</small></h4></summary><ul>${(I[k] || []).map(x => `<li><b>${esc(x.title)}</b><span>${esc(x.detail)}</span></li>`).join('') || '<li><span>Nothing yet.</span></li>'}</ul></details>`).join(''))(true)}</div>`
+      `<details class="rp-ai-col rp-ai-${c}"${open ? ' open' : ''}><summary><h4>${t} <small>${mine(I[k]).length}</small></h4></summary><ul>${mine(I[k]).map(x => `<li><b>${esc(x.title)}</b>${x.game ? rpTag(x.game) : ''}<span>${esc(x.detail)}</span></li>`).join('') || '<li><span>Nothing yet.</span></li>'}</ul></details>`).join(''))(true)}</div>`
     : '<p class="rp-empty">The AI overview appears after the next report (it needs the Anthropic key under Credentials → AI).</p>';
+}
+// both games side by side, under the totals
+function rpVersus(){
+  const show = rpGame === 'both' && !!rpData.games; $('#rpVsCard').hidden = !show; if (!show) return;
+  const X = ['1', '2'].map(g => { const F = figures(g), R = F.R, m = {}; for (const d of [...(R.apple?.sales?.days || []).slice(-F.n), ...rpLastDays(F.gsDays, F.n)]) for (const [c, v] of Object.entries(d.proceeds || {})) m[c] = (m[c] || 0) + v; if (F.amOk) m.GBP = (m.GBP || 0) + F.am.sum;
+    const ar = R.summary?.ratings?.apple, gr = R.summary?.ratings?.google;
+    return [F.aOk ? rpN(F.a.sum) : '–', F.gOk ? rpN(F.g.sum) : '–', Object.keys(m).length ? Object.entries(m).map(([c, v]) => rpMoney(v, c)).join(' + ') : F.aOk || F.amOk || F.gsOk ? rpMoney(0, 'GBP') : '–',
+      F.amOk ? rpN(rpLastDays(R.admob.days, F.n).reduce((s, d) => s + (d.impressions || 0), 0)) : '–', ar?.count ? ar.average.toFixed(1) + '★ (' + rpN(ar.count) + ')' : 'none yet', gr ? (+gr.total).toFixed(1) + '★' : 'none yet', rpN(allVideos(g).length), rpN(F.viewsTotal)]; });
+  $('#rpVsHint').textContent = rpPerLabel();
+  $('#rpVs').innerHTML = `<thead><tr><th></th><th class="n">Vine Rush</th><th class="n">Vine Rush 2</th></tr></thead><tbody>` + ['App Store downloads', 'Google Play installs', 'Money in', 'Rewarded videos watched', 'App Store rating', 'Google Play rating', 'Recent social videos', 'Views on them'].map((t, i) => `<tr><td>${t}</td><td class="n">${X[0][i]}</td><td class="n">${X[1][i]}</td></tr>`).join('') + '</tbody>';
 }
 function dlBars(el){
   const F = figures(), dates = [...new Set([...F.a.cur, ...F.g.cur].map(x => x.date))].sort();
@@ -3298,7 +3323,7 @@ function renderStores(){
 }
 
 // ---------- social ----------
-function allVideos(){ const R = rpData, v = []; for (const k of SOC) for (const x of (R[k]?.videos || [])) v.push({ ...x, k }); return v; }
+function allVideos(g = rpGame){ const R = rpData, v = []; for (const k of SOC) for (const x of (R[k]?.videos || [])){ const game = rpGameOfVid(x); if (g === 'both' || String(game) === g) v.push({ ...x, k, game }); } return v; }
 function renderSocial(){
   const F = figures(), R = F.R, sNow = rpTrend[rpTrend.length - 1], sAgo = snapAgo(F.n);
   $('#rpSocialKpis').innerHTML = SOC.map(k => { const f = R.summary?.followers?.[k], fa = sAgo?.followers?.[k], v = R.summary?.views?.[k], s = R[k] || {};
@@ -3318,10 +3343,10 @@ function rpRenderVideos(){
   const vids = allVideos().filter(v => rpVidPlat === 'all' || v.k === rpVidPlat).sort((a, b) => sort === 'new' ? String(b.at).localeCompare(String(a.at)) : sort === 'likes' ? (b.likes || 0) - (a.likes || 0) : sort === 'watched' ? w(b) - w(a) : (b.views || 0) - (a.views || 0));
   const top = Math.max(1, ...vids.map(v => v.views || 0));
   $('#rpVideos').innerHTML = vids.length ? `<thead><tr><th>Video</th><th class="n">Views</th><th class="n">Likes</th><th class="n">Comments</th><th class="n">Watched</th></tr></thead><tbody>` + vids.slice(0, rpVidMax).map(v =>
-    `<tr><td><span class="rp-dot" style="background:${RP_COL[v.k]}" title="${RP_NAME[v.k]}"></span><span class="rp-pn">${RP_NAME[v.k]}</span> ${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title || 'Untitled')}</a>` : esc(v.title || 'Untitled')}<small>${v.kindName ? esc(v.kindName) + ' · ' : ''}${v.at ? rpDate(v.at.slice(0, 10)) : ''}</small></td>
+    `<tr><td><span class="rp-dot" style="background:${RP_COL[v.k]}" title="${RP_NAME[v.k]}"></span><span class="rp-pn">${RP_NAME[v.k]}</span> ${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title || 'Untitled')}</a>` : esc(v.title || 'Untitled')}${rpTag(v.game)}<small>${v.kindName ? esc(v.kindName) + ' · ' : ''}${v.at ? rpDate(v.at.slice(0, 10)) : ''}</small></td>
      <td class="n rp-vbar"><span style="width:${Math.round(100*(v.views || 0)/top)}%;background:${RP_COL[v.k]}"></span>${v.views != null ? rpN(v.views) : '–'}</td><td class="n">${v.likes != null ? rpN(v.likes) : '–'}</td><td class="n">${v.comments != null ? rpN(v.comments) : '–'}</td>
      <td class="n">${v.avgPercent != null ? Math.round(v.avgPercent) + '%' : v.avgSeconds != null ? v.avgSeconds + ' s' : '–'}</td></tr>`).join('') + '</tbody>'
-    : '<tbody><tr><td class="rp-empty">No videos to show for this account yet.</td></tr></tbody>';
+    : '<tbody><tr><td class="rp-empty">No videos to show here yet.</td></tr></tbody>';
   const wrap = $('#rpVideos').parentElement; let more = wrap.querySelector('.rp-more');
   if (vids.length > rpVidMax){ if (!more){ more = document.createElement('button'); more.type = 'button'; more.className = 'rp-more'; wrap.appendChild(more); } more.textContent = `Show more (${vids.length - rpVidMax} more)`; more.onclick = () => { rpVidMax += 25; rpRenderVideos(); }; }
   else if (more) more.remove();
@@ -3346,9 +3371,9 @@ function renderAds(){
   rpHBars($('#rpAdInst'), perPlat.filter(p => p.i).map(p => ({ label:RP_NAME[p.key], value:p.i, color:RP_COL[p.key] })).sort((a, b) => b.value - a.value), rpN, 'No installs from ads in this period.');
   const camps = F.adLive.flatMap(([key, k]) => (A[k].campaigns || []).map(c => ({ ...c, key, cur:A[k].currency })));
   $('#rpAds').innerHTML = camps.length ? '<thead><tr><th>Campaign</th><th class="n">Spend</th><th class="n">Impressions</th><th class="n">Clicks</th><th class="n">Installs</th><th class="n">Per install</th></tr></thead><tbody>' + camps.map(c =>
-    `<tr><td><span class="rp-dot" style="background:${RP_COL[c.key]}"></span><span class="rp-pn">${RP_NAME[c.key]}</span> ${esc(c.name || 'Campaign')}${c.kind ? `<small>${esc(String(c.kind).replace(/_/g, ' ').toLowerCase())} · last 60 days</small>` : '<small>last 60 days</small>'}</td>
+    `<tr><td><span class="rp-dot" style="background:${RP_COL[c.key]}"></span><span class="rp-pn">${RP_NAME[c.key]}</span> ${esc(c.name || 'Campaign')}${rpTag(rpGameOfText(c.name))}${c.kind ? `<small>${esc(String(c.kind).replace(/_/g, ' ').toLowerCase())} · last 60 days</small>` : '<small>last 60 days</small>'}</td>
      <td class="n">${rpMoney(c.spend, c.cur)}</td><td class="n">${rpN(c.impressions)}</td><td class="n">${rpN(c.clicks)}</td><td class="n">${rpN(c.installs)}</td><td class="n">${c.installs ? rpMoney(c.spend/c.installs, c.cur) : '–'}</td></tr>`).join('') + '</tbody>'
-    : '<tbody><tr><td class="rp-empty">No campaigns yet.</td></tr></tbody>';
+    : `<tbody><tr><td class="rp-empty">${rpGame === '2' ? 'No campaigns for Vine Rush 2 yet. A campaign counts here when its name includes “Vine Rush 2”.' : 'No campaigns yet.'}</td></tr></tbody>`;
 }
 
 // ---------- AdMob ----------
@@ -3370,19 +3395,19 @@ function renderAdmob(){
   const dates = cur.map(d => d.date);
   rpBars($('#rpAmEarn'), dates, [{ key:'amIos', vals:cur.map(d => d.ios || 0) }, { key:'amAnd', vals:cur.map(d => d.android || 0) }].filter(x => x.vals.some(v => v)), money, 'No earnings in this period yet.');
   rpBars($('#rpAmImp'), dates, [{ key:'admob', vals:cur.map(d => d.impressions || 0) }], rpN, 'No rewarded videos watched in this period yet.');
-  rpHBars($('#rpAmApps'), Object.entries(A.apps || {}).map(([k, v]) => ({ label:/iOS/.test(k) ? 'iPhone & iPad' : 'Android', sub:'last 60 days', value:v.earnings, color:/iOS/.test(k) ? RP_COL.amIos : RP_COL.amAnd, fmt:money })).sort((a, b) => b.value - a.value), rpN, 'No earnings yet.');
+  rpHBars($('#rpAmApps'), Object.entries(A.apps || {}).map(([k, v]) => ({ label:(rpGame === 'both' ? RP_GAME[rpGameOfText(k)] + ', ' : '') + (/iOS/.test(k) ? 'iPhone & iPad' : 'Android'), sub:'last 60 days', value:v.earnings, color:/iOS/.test(k) ? RP_COL.amIos : RP_COL.amAnd, fmt:money })).sort((a, b) => b.value - a.value), rpN, 'No earnings yet.');
 }
 
 // ---------- reviews ----------
 function renderReviews(){
-  const R = rpData, ar = R.summary?.ratings?.apple, gr = R.summary?.ratings?.google;
+  const R = rpView(), ar = R.summary?.ratings?.apple, gr = R.summary?.ratings?.google;
   $('#rpRatings').innerHTML = [kpi('App Store', ar?.count ? ar.average.toFixed(1) + '★' : '–', '', '', ar?.count ? rpN(ar.count) + ' ratings' : 'no ratings yet'), kpi('Google Play', gr ? (+gr.total).toFixed(1) + '★' : '–', '', '', gr ? 'all-time average' : 'no ratings yet')].join('');
   const all = [...(R.apple?.reviews || []), ...(R.google?.reviews || [])].sort((a, b) => String(b.at).localeCompare(String(a.at)));
   rpHBars($('#rpStars'), all.length ? [5, 4, 3, 2, 1].map(s => ({ label:s + '★', value:all.filter(r => r.stars === s).length, color:'#3987e5' })) : [], rpN, 'No written reviews yet.');
   $('#rpRevStore').innerHTML = ['all', 'apple', 'google'].map(k => `<button type="button" class="rp-chip" data-rs="${k}" aria-pressed="${rpRevStore === k}">${k === 'all' ? 'All' : RP_NAME[k]}</button>`).join('');
   document.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { rpRevStore = b.dataset.rs; renderReviews(); });
   const revs = all.filter(r => rpRevStore === 'all' || r.store === rpRevStore).slice(0, 30);
-  $('#rpReviews').innerHTML = revs.length ? revs.map(r => `<li><div class="rp-rh"><span class="rp-stars" aria-label="${r.stars} out of 5 stars">${'★'.repeat(r.stars || 0)}<span>${'★'.repeat(5 - (r.stars || 0))}</span></span> <b>${esc(r.title || '')}</b> <small>${RP_NAME[r.store]}${r.country ? ' · ' + esc(r.country.toUpperCase()) : ''}${r.at ? ' · ' + rpDate(r.at.slice(0, 10)) : ''}${r.version ? ' · v' + esc(r.version) : ''}</small></div><p>${esc(r.text)}</p></li>`).join('')
+  $('#rpReviews').innerHTML = revs.length ? revs.map(r => `<li><div class="rp-rh"><span class="rp-stars" aria-label="${r.stars} out of 5 stars">${'★'.repeat(r.stars || 0)}<span>${'★'.repeat(5 - (r.stars || 0))}</span></span> <b>${esc(r.title || '')}</b>${rpTag(r.game || 1)} <small>${RP_NAME[r.store]}${r.country ? ' · ' + esc(r.country.toUpperCase()) : ''}${r.at ? ' · ' + rpDate(r.at.slice(0, 10)) : ''}${r.version ? ' · v' + esc(r.version) : ''}</small></div><p>${esc(r.text)}</p></li>`).join('')
     : '<li class="rp-empty">No written reviews yet.</li>';
 }
 
@@ -3448,7 +3473,7 @@ $('#adSuggest').onclick = async () => {
   try {
     if (!adMod){ const res = await fetch(API + '/contents/src/ad-prompt.js', { headers:{ ...auth(), Accept:'application/vnd.github.raw' } }); if (!res.ok) throw new Error('could not load the ad AI (' + res.status + ')'); adMod = await import(URL.createObjectURL(new Blob([await res.text()], { type:'text/javascript' }))); }
     const lib = await adLibrary(), R = rpData || {};
-    const vids = rpData ? allVideos().filter(v => v.views != null).sort((a, b) => b.views - a.views).slice(0, 25).map(v => ({ platform:v.k, title:v.title, kind:v.kindName, views:v.views, likes:v.likes, watchedPercent:v.avgPercent, library:v.lib })) : [];
+    const vids = rpData ? allVideos('1').filter(v => v.views != null).sort((a, b) => b.views - a.views).slice(0, 25).map(v => ({ platform:v.k, title:v.title, kind:v.kindName, views:v.views, likes:v.likes, watchedPercent:v.avgPercent, library:v.lib })) : [];
     const report = { followers:R.summary?.followers, topVideos:vids, aiOverview:R.insights ? { headline:R.insights.headline, wins:R.insights.wins } : null,
       appStoreDownloadsByCampaign:R.summary?.campaignDownloads, pastAds:['meta', 'apple', 'tiktok', 'google'].flatMap(k => (R.ads?.[k]?.campaigns || []).map(c => ({ platform:k, ...c }))).slice(0, 15) };
     const plats = AD_PLATS.filter(([k]) => adPlats.has(k)).map(([k, n]) => n);
@@ -3658,20 +3683,20 @@ const PL_WORLD = {"jungle": "Jungle Canopy", "frost": "Frosty Peaks", "volcano":
 const PL_WORD = { level:'Levels', endless:'Endless', special:'Specials', daily:'Daily challenge', event:'Weekly event', tutorial:'Tutorial', shop:'Shop', world:'Opening worlds', rush:'Endless runs', bonus:'Bonuses', pack:'Coin packs bought', video:'Watching a video', tut:'Finishing the tutorial', run:'Playing levels', prize:'Prizes', plevel:'Player level rewards', page:'Relic pages', mission:'Missions', invite:'Inviting a friend', invited:'Invited by a friend', gift:'Daily gift', chal:'Daily challenge', bossrush:'Boss Rush', badge:'Badges',
   frenzy:'Banana Frenzy', vines:'Vine Marathon', boss:'Boss Rush', turbo:'Turbo Run', escape:'Great Escape', catch:'Banana Catch', bonk:'Coconut Bonk', stack:'Crate Stack', pairs:'Fruit Pairs', parrot:'Parrot Says', bubbles:'Bubble Pop', count:'Quick Count', snake:'Vine Snake', dodge:'Rock Dodge', beat:'Jungle Drums', colours:'Colour Clash', sums:'Quick Sums', slide:'Slide Puzzle', spot:'Spot It', darts:'Balloon Darts', react:'Quick Paws', sort:'Banana Sort', bash:'Coconut Bash', higher:'Higher Or Lower' };
 const PL_SCREEN = { coins:'Coin shop', levels:'Level picker', worlds:'Worlds', settings:'Settings', rushinfo:'About Endless', privacy:'Privacy policy', pause:'Paused', welcome:'Welcome', store:'Shop', starter:'Starter offer', stars:'Stars', report:'Report a problem', remind:'Reminders', puget:'Get a power-up', profile:'Locker', pre:'Before a level', powers:'Power-up guide', plvl:'Player level', parents:'For parents', missions:'Missions', level:'Level', invite:'Invite a friend', howto:'How to play', goals:'Goals', gate:'Grown-up check', event:'Weekly event', daily:'Daily gift', confirm:'Confirm', chal:'Daily challenge', book:'Relics', bank:'Coin history', badges:'Badges', boards:'Leaderboards' };
-let plData = null, plSrc = null, plGame = '2'; try { plSrc = localStorage.getItem('plSrc'); if (localStorage.getItem('plGame') === '1') plGame = '1'; } catch (e) {}
-document.querySelectorAll('[data-plgame]').forEach(b => b.onclick = () => { plGame = b.dataset.plgame; try { localStorage.setItem('plGame', plGame); } catch (e) {} renderPlayers(); });
+let plData = null, plSrc = null; try { plSrc = localStorage.getItem('plSrc'); } catch (e) {}
+// both games together: the daily rows are simply put side by side, every sum below adds them up
+const plBoth = d => ({ ...d, days:[...d.days, ...(d.g1?.days || [])], w:Object.fromEntries([...new Set([...Object.keys(d.w || {}), ...Object.keys(d.g1?.w || {})])].map(k => [k, [...(d.w?.[k] || []), ...(d.g1?.w?.[k] || [])]])) });
 document.querySelectorAll('[data-plsrc]').forEach(b => b.onclick = () => { plSrc = b.dataset.plsrc; try { localStorage.setItem('plSrc', plSrc); } catch (e) {} renderPlayers(); });
 async function renderPlayers(){
   if (!plData || plData.for !== rpData.at){ $('#plNote').textContent = 'Loading…'; try { plData = (await readFile('reports/players.json')).data; } catch (e) { plData = { days:[], w:{} }; } plData.for = rpData.at; }
-  const D = plGame === '1' ? { days:[], w:{}, ...plData.g1, from:plData.from } : plData, has = s => D.days.some(d => d[1] === s), src = plSrc || (has('store') ? 'store' : 'test'), T = (D.w[rpPer] || []).filter(r => r[0] === src), from = D.from ? D.from[rpPer] : '';
+  const D = rpGame === 'both' ? plBoth(plData) : rpGame === '1' ? { days:[], w:{}, ...plData.g1, from:plData.from } : plData, has = s => D.days.some(d => d[1] === s), src = plSrc || (has('store') ? 'store' : 'test'), T = (D.w[rpPer] || []).filter(r => r[0] === src), from = D.from ? D.from[rpPer] : '';
   const word = k => PL_WORLD[k] || PL_WORD[k] || k.charAt(0).toUpperCase() + k.slice(1), by = ev => { const o = {}; for (const [, e, k, n] of T) if (e === ev) o[k] = (o[k] || 0) + n; return Object.entries(o).sort((a, b) => b[1] - a[1]); }, sum = ev => by(ev).reduce((s, x) => s + x[1], 0);
-  document.querySelectorAll('[data-plgame]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.plgame === plGame)));
   document.querySelectorAll('[data-plsrc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.plsrc === src)));
-  $('#plNote').textContent = (plGame === '1' ? 'Monkey Vine Rush, ' : 'Monkey Vine Rush 2, ') + rpPerLabel() + '. Anonymous totals: nobody can be picked out.';
+  $('#plNote').textContent = ({ both:'Both games, ', 1:'Monkey Vine Rush, ', 2:'Monkey Vine Rush 2, ' })[rpGame] + rpPerLabel() + '. Anonymous totals: nobody can be picked out.' + (rpGame === 'both' ? ' Someone who plays both games counts once in each.' : '');
   $('#plEmpty').hidden = T.length > 0; $('#plBody').hidden = !T.length;
   if (!T.length){ $('#plEmpty').innerHTML = `<p class="rp-empty">${src === 'store' ? 'Nothing from the app stores yet. Figures start once the first version with play counts is live there.' : 'Nothing from TestFlight in this period yet. Figures arrive as testers open the newest build.'}</p>`; return; }
   const days = [], end = new Date(); for (let t = new Date(from + 'T12:00:00Z'); t <= end || t.toISOString().slice(0, 10) === end.toISOString().slice(0, 10); t = new Date(+t + 864e5)) days.push(t.toISOString().slice(0, 10));
-  const first = D.days.find(d => d[1] === src)[0], dl = days.filter(d => d >= first), on = (d, ev, p) => D.days.reduce((s, r) => s + (r[0] === d && r[1] === src && r[3] === ev && (!p || r[2] === p) ? r[4] : 0), 0);
+  const first = D.days.filter(d => d[1] === src).map(d => d[0]).sort()[0], dl = days.filter(d => d >= first), on = (d, ev, p) => D.days.reduce((s, r) => s + (r[0] === d && r[1] === src && r[3] === ev && (!p || r[2] === p) ? r[4] : 0), 0);
   const visits = sum('player'), fresh = sum('new'), start = Object.fromEntries(by('start')), win = Object.fromEntries(by('win')), done = sum('win') + sum('lose') + sum('quit'), vids = Object.fromEntries(by('video')), asked = sum('video');
   $('#plKpis').innerHTML = [ kpi('New players', rpN(fresh), '', rpSpark(dl.map(d => on(d, 'new')), '#3987e5'), 'first time they opened it'),
     kpi('Players a day', rpN(visits/Math.max(1, dl.length)), '', rpSpark(dl.map(d => on(d, 'player')), '#3987e5'), 'on average'),
@@ -3688,6 +3713,7 @@ async function renderPlayers(){
   // a level needs a few tries before its share means anything
   const MIN = src === 'test' ? 2 : 10, hard = Object.entries(start).map(([k, n]) => [/^([a-z]+) (\d+)$/.exec(k), n, win[k] || 0]).filter(x => x[0] && x[1] >= MIN).sort((a, b) => a[2]/a[1] - b[2]/b[1] || b[1] - a[1]).slice(0, 15);
   $('#plHard').innerHTML = hard.length ? '<thead><tr><th>Level</th><th class="n">Tries</th><th class="n">Won</th><th class="n">Share won</th></tr></thead><tbody>' + hard.map(([m, n, w]) => `<tr><td>${esc(word(m[1]))} ${m[2]}</td><td class="n">${rpN(n)}</td><td class="n">${rpN(w)}</td><td class="n">${rpPct(Math.min(100, w/n*100))}</td></tr>`).join('') + '</tbody>' : `<tbody><tr><td class="rp-empty">Appears once levels have been tried at least ${MIN} times.</td></tr></tbody>`;
+  $('#plHardCard').hidden = rpGame === 'both';   // the two games have different levels under the same names
   $('#plProbCard').hidden = !sum('problem'); H('#plProb', by('problem'), '');
 }
 
