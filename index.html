@@ -568,7 +568,7 @@ body.one-off .slot .grp:has(.sgame) { display:none; }
     </div>
 
     <div class="rp-panel" data-rp="players" hidden>
-      <div class="pl-top"><p class="hint" id="plNote"></p><div class="rp-seg" role="group" aria-label="Which players"><button type="button" data-plsrc="store">App stores</button><button type="button" data-plsrc="test">TestFlight</button></div></div>
+      <div class="pl-top"><p class="hint" id="plNote"></p><div class="rp-seg" role="group" aria-label="Which game"><button type="button" data-plgame="1">Vine Rush</button><button type="button" data-plgame="2">Vine Rush 2</button></div><div class="rp-seg" role="group" aria-label="Which players"><button type="button" data-plsrc="store">App stores</button><button type="button" data-plsrc="test">TestFlight</button></div></div>
       <div id="plEmpty" class="rp-card" hidden></div>
       <div id="plBody">
       <div class="rp-kpis" id="plKpis"></div>
@@ -3653,19 +3653,21 @@ function renderConnections(){
     return `<li><span class="rp-dot" style="background:${RP_COL[k]}"></span><b>${esc(name)}</b> <span class="rp-st ${s.status === 'ok' ? 'good' : s.status === 'error' ? 'bad' : 'mid'}">${ic} ${t}</span>${s.note ? `<p>${esc(s.note)}</p>` : ''}</li>`; }).join('');
 }
 
-// ---------- players: what people do inside Monkey Vine Rush 2 (anonymous totals, reports/players.json from src/players.js) ----------
+// ---------- players: what people do inside each game (anonymous totals, reports/players.json from src/players.js) ----------
 const PL_WORLD = {"jungle": "Jungle Canopy", "frost": "Frosty Peaks", "volcano": "Volcano Ridge", "cosmic": "Cosmic Grove", "shores": "Sunny Shores", "bamboo": "Bamboo Valley", "desert": "Desert Dunes", "haunted": "Haunted Hollow", "candy": "Candy Kingdom", "reef": "Coral Reef", "glowcap": "Glowcap Forest", "autumn": "Autumn Woods", "blossom": "Blossom Hills", "thunder": "Thunder Peaks", "caverns": "Crystal Caverns", "bayou": "Bayou Swamp", "sky": "Sky Islands", "neon": "Neon City Park", "ruins": "Ancient Ruins", "tundra": "Aurora Tundra", "toxic": "Toxic Wasteland", "savanna": "Savanna Sunset", "dream": "Dream Garden", "paradise": "Banana Paradise"};
 const PL_WORD = { level:'Levels', endless:'Endless', special:'Specials', daily:'Daily challenge', event:'Weekly event', tutorial:'Tutorial', shop:'Shop', world:'Opening worlds', rush:'Endless runs', bonus:'Bonuses', pack:'Coin packs bought', video:'Watching a video', tut:'Finishing the tutorial', run:'Playing levels', prize:'Prizes', plevel:'Player level rewards', page:'Relic pages', mission:'Missions', invite:'Inviting a friend', invited:'Invited by a friend', gift:'Daily gift', chal:'Daily challenge', bossrush:'Boss Rush', badge:'Badges',
   frenzy:'Banana Frenzy', vines:'Vine Marathon', boss:'Boss Rush', turbo:'Turbo Run', escape:'Great Escape', catch:'Banana Catch', bonk:'Coconut Bonk', stack:'Crate Stack', pairs:'Fruit Pairs', parrot:'Parrot Says', bubbles:'Bubble Pop', count:'Quick Count', snake:'Vine Snake', dodge:'Rock Dodge', beat:'Jungle Drums', colours:'Colour Clash', sums:'Quick Sums', slide:'Slide Puzzle', spot:'Spot It', darts:'Balloon Darts', react:'Quick Paws', sort:'Banana Sort', bash:'Coconut Bash', higher:'Higher Or Lower' };
 const PL_SCREEN = { coins:'Coin shop', levels:'Level picker', worlds:'Worlds', settings:'Settings', rushinfo:'About Endless', privacy:'Privacy policy', pause:'Paused', welcome:'Welcome', store:'Shop', starter:'Starter offer', stars:'Stars', report:'Report a problem', remind:'Reminders', puget:'Get a power-up', profile:'Locker', pre:'Before a level', powers:'Power-up guide', plvl:'Player level', parents:'For parents', missions:'Missions', level:'Level', invite:'Invite a friend', howto:'How to play', goals:'Goals', gate:'Grown-up check', event:'Weekly event', daily:'Daily gift', confirm:'Confirm', chal:'Daily challenge', book:'Relics', bank:'Coin history', badges:'Badges', boards:'Leaderboards' };
-let plData = null, plSrc = null; try { plSrc = localStorage.getItem('plSrc'); } catch (e) {}
+let plData = null, plSrc = null, plGame = '2'; try { plSrc = localStorage.getItem('plSrc'); if (localStorage.getItem('plGame') === '1') plGame = '1'; } catch (e) {}
+document.querySelectorAll('[data-plgame]').forEach(b => b.onclick = () => { plGame = b.dataset.plgame; try { localStorage.setItem('plGame', plGame); } catch (e) {} renderPlayers(); });
 document.querySelectorAll('[data-plsrc]').forEach(b => b.onclick = () => { plSrc = b.dataset.plsrc; try { localStorage.setItem('plSrc', plSrc); } catch (e) {} renderPlayers(); });
 async function renderPlayers(){
   if (!plData || plData.for !== rpData.at){ $('#plNote').textContent = 'Loading…'; try { plData = (await readFile('reports/players.json')).data; } catch (e) { plData = { days:[], w:{} }; } plData.for = rpData.at; }
-  const D = plData, has = s => D.days.some(d => d[1] === s), src = plSrc || (has('store') ? 'store' : 'test'), T = (D.w[rpPer] || []).filter(r => r[0] === src), from = D.from ? D.from[rpPer] : '';
+  const D = plGame === '1' ? { days:[], w:{}, ...plData.g1, from:plData.from } : plData, has = s => D.days.some(d => d[1] === s), src = plSrc || (has('store') ? 'store' : 'test'), T = (D.w[rpPer] || []).filter(r => r[0] === src), from = D.from ? D.from[rpPer] : '';
   const word = k => PL_WORLD[k] || PL_WORD[k] || k.charAt(0).toUpperCase() + k.slice(1), by = ev => { const o = {}; for (const [, e, k, n] of T) if (e === ev) o[k] = (o[k] || 0) + n; return Object.entries(o).sort((a, b) => b[1] - a[1]); }, sum = ev => by(ev).reduce((s, x) => s + x[1], 0);
+  document.querySelectorAll('[data-plgame]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.plgame === plGame)));
   document.querySelectorAll('[data-plsrc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.plsrc === src)));
-  $('#plNote').textContent = 'Monkey Vine Rush 2, ' + rpPerLabel() + '. Anonymous totals: nobody can be picked out.';
+  $('#plNote').textContent = (plGame === '1' ? 'Monkey Vine Rush, ' : 'Monkey Vine Rush 2, ') + rpPerLabel() + '. Anonymous totals: nobody can be picked out.';
   $('#plEmpty').hidden = T.length > 0; $('#plBody').hidden = !T.length;
   if (!T.length){ $('#plEmpty').innerHTML = `<p class="rp-empty">${src === 'store' ? 'Nothing from the app stores yet. Figures start once the first version with play counts is live there.' : 'Nothing from TestFlight in this period yet. Figures arrive as testers open the newest build.'}</p>`; return; }
   const days = [], end = new Date(); for (let t = new Date(from + 'T12:00:00Z'); t <= end || t.toISOString().slice(0, 10) === end.toISOString().slice(0, 10); t = new Date(+t + 864e5)) days.push(t.toISOString().slice(0, 10));
