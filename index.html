@@ -936,6 +936,9 @@ body.one-off .slot .grp:has(.sgame) { display:none; }
   <section data-tab="schedule">
     <div class="shead"><h2>Posting times</h2><p class="sub">Each time posts once to every platform it's set for. Evenings (about 7 to 9 pm) suit gaming videos for a UK audience.</p></div>
     <div class="setting"><div><b>Pause all posting</b><small>Nothing posts automatically while this is on.</small></div><input class="switch" id="paused" type="checkbox" aria-label="Pause all posting"></div>
+    <div class="setting"><div><b>Monkey Vine Rush 1 videos</b><small id="oneNote">Turn this off, then press Save changes, to stop posting the first game’s videos. They also disappear from Videos and New post. Nothing is deleted, and you can turn it back on.</small></div><input class="switch" id="rOne" type="checkbox" checked aria-label="Monkey Vine Rush 1 videos"></div>
+    <p class="status err" id="oneWarn" hidden></p>
+    <div class="row" id="oneSave" hidden><button type="button" class="primary">Save changes</button></div>
     <div class="setting"><div><b>Time zone</b></div><select id="tz"></select></div>
     <div id="noSlots" class="empty" hidden><b>No posting times set.</b> Nothing will post automatically until you add one. <button type="button" id="btnDaily" class="primary">Add 7 pm every day</button></div>
     <div id="slots"></div>
@@ -944,8 +947,6 @@ body.one-off .slot .grp:has(.sgame) { display:none; }
 
   <section data-tab="schedule">
     <div class="shead"><h2>Rules</h2><p class="sub">How the next video is chosen. Coming up on the Dashboard shows exactly what they'll post.</p></div>
-    <div class="setting"><div><b>Monkey Vine Rush 1 videos</b><small id="oneNote">On: they can be posted. Turn this off and the schedule never posts one again. They are also hidden from Videos and New post, but nothing is deleted.</small></div><input class="switch" id="rOne" type="checkbox" checked aria-label="Monkey Vine Rush 1 videos"></div>
-    <p class="status err" id="oneWarn" hidden></p>
     <div class="setting" id="gameRow"><div><b>Which game to post</b><small id="gameNote">Every posting time uses this unless you choose a game for that time.</small></div><select id="rGame"><option value="1">Monkey Vine Rush</option><option value="2">Monkey Vine Rush 2</option><option value="both">Both games</option></select></div>
     <div class="setting"><div><b>Which video goes next</b></div>
       <select id="rOrder">
@@ -1441,7 +1442,8 @@ function oneState(){
   $('#gameRow').hidden = off; document.body.classList.toggle('one-off', off);
   w.hidden = !(off && !out); w.textContent = 'Nothing posts by itself yet: Monkey Vine Rush 2 is set to Not out yet. When it is in the stores, change that on the Platforms tab.';
 }
-$('#rOne').addEventListener('change', () => { oneState(); vPage = 0; renderVideos(true); renderPicker(); });
+$('#oneSave button').onclick = () => { $('#oneSave').hidden = true; $('#btnSave').click(); };
+$('#rOne').addEventListener('change', () => { $('#oneSave').hidden = oneOff() === !!(cfg.rules || {}).off1; oneState(); vPage = 0; renderVideos(true); renderPicker(); });
 $('#stores2').addEventListener('change', oneState);
 function passes(id, p = 'v'){
   const g = $('#' + p + 'Game').value; if (g && (isV2(id) ? '2' : '1') !== g) return false;
